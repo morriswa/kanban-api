@@ -22,6 +22,9 @@ class WorkItem(
     @Column(name = "work_item_id", nullable = false)
     var workItemId : Long,
 
+    @Column(nullable = false)
+    var status : String = "todo",
+
     @Column(name = "title", nullable = false)
     var title : String,
 
