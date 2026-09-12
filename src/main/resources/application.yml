@@ -1,0 +1,28 @@
+#logging:
+#  level.org.springframework:
+#    web.socket: DEBUG
+#    messaging.simp: DEBUG
+
+spring:
+  application:
+    name: kanban-api
+  servlet.multipart:
+    max-file-size: 10MB
+  jpa:
+    open-in-view: false
+
+server.port: 8008
+
+cors.allowed-origins: "*"
+
+db:
+  username: kanban_api_service_role
+  password: password
+  hostname: localhost
+  port: 5432
+  protocol: jdbc:postgresql
+  database: kanban_api
+
+aws-api:
+  hostname: localhost
+  port: 8100

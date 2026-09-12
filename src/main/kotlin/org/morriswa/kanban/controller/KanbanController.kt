@@ -1,0 +1,39 @@
+package org.morriswa.kanban.controller
+
+import java.util.UUID
+import org.morriswa.kanban.dao.KanbanBoardRepo
+import org.morriswa.kanban.entity.KanbanBoard
+import org.morriswa.kanban.entity.WorkItem
+import org.morriswa.kanban.service.KanbanService
+import org.springframework.http.ResponseEntity
+import org.springframework.web.bind.annotation.GetMapping
+import org.springframework.web.bind.annotation.PostMapping
+import org.springframework.web.bind.annotation.RequestBody
+import org.springframework.web.bind.annotation.RequestParam
+import org.springframework.web.bind.annotation.RestController
+
+@RestController
+class KanbanController(
+    private val service: KanbanService,
+) {
+    @PostMapping("/boards")
+    fun createKanbanBoard(@RequestBody request: KanbanBoard): ResponseEntity<KanbanBoard> {
+        return ResponseEntity.ok(service.createKanbanBoard(request));
+    }
+
+    @GetMapping("/boards")
+    fun getUserKanbanBoards(@RequestParam userId: UUID): ResponseEntity<List<KanbanBoard>> {
+        return ResponseEntity.ok(service.getUserKanbanBoards(userId));
+    }
+
+    @PostMapping("/workItems")
+    fun createWorkItem(@RequestBody request: WorkItem): ResponseEntity<*> {
+        service.createWorkItem(request)
+        return ResponseEntity.ok().build<Any>()
+    }
+
+    @GetMapping("/workItems")
+    fun getKanbanBoardWorkItems(@RequestParam userId: UUID, @RequestParam boardId: UUID): ResponseEntity<List<WorkItem>> {
+        return ResponseEntity.ok(service.getKanbanBoardWorkItems(userId, boardId));
+    }
+}
