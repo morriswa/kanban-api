@@ -1,12 +1,13 @@
 package org.morriswa.kanban.controller
 
 import java.util.UUID
-import org.morriswa.kanban.dao.KanbanBoardRepo
 import org.morriswa.kanban.entity.KanbanBoard
 import org.morriswa.kanban.entity.WorkItem
 import org.morriswa.kanban.service.KanbanService
 import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.GetMapping
+import org.springframework.web.bind.annotation.PatchMapping
+import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.RequestParam
@@ -35,5 +36,11 @@ class KanbanController(
     @GetMapping("/workItems")
     fun getKanbanBoardWorkItems(@RequestParam userId: UUID, @RequestParam boardId: UUID): ResponseEntity<List<WorkItem>> {
         return ResponseEntity.ok(service.getKanbanBoardWorkItems(userId, boardId));
+    }
+
+    @PatchMapping("/board/{boardId}/item/{workItemId}/status")
+    fun updateWorkItemStatus(@PathVariable boardId: UUID, @PathVariable workItemId: Long, @RequestParam transition: String): ResponseEntity<*> {
+        service.updateWorkItemStatus(boardId, workItemId, transition);
+        return ResponseEntity.noContent().build<Any>();
     }
 }

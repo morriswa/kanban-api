@@ -23,12 +23,20 @@ class KanbanService(
 
     @Transactional
     fun createWorkItem(request: WorkItem): WorkItem {
-        request.workItemId = workItems.nextBoardId(request.boardId)
+        request.workItemId = workItems.nextWorkItemIdForBoard(request.boardId)
         return workItems.save(request);
     }
 
     fun getKanbanBoardWorkItems(userId: UUID, boardId: UUID): List<WorkItem> {
+        // TODO access control
         return workItems.getAllByBoardId(boardId);
+    }
+
+    fun updateWorkItemStatus(boardId: UUID, workItemId: Long, status: String) {
+        workItems.getByBoardIdAndWorkItemId(boardId, workItemId)?.let { run {
+            it.status = status
+            workItems.save(it)
+        }}
     }
 
 }

@@ -9,7 +9,8 @@ import org.springframework.stereotype.Repository
 @Repository
 interface WorkItemRepo : CrudRepository<WorkItem, UUID> {
     @Query("select COALESCE(max(workItemId) + 1, 1) from WorkItem where boardId = :boardId")
-    fun nextBoardId(boardId: UUID): Long
+    fun nextWorkItemIdForBoard(boardId: UUID): Long
     fun getAllByBoardId(boardId: UUID): List<WorkItem>;
+    fun getByBoardIdAndWorkItemId(boardId: UUID, workItemId: Long): WorkItem?;
 
 }
