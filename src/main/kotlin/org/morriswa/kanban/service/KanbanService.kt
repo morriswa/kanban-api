@@ -47,4 +47,11 @@ class KanbanService(
         return kanbanBoards.getByBoardId(boardId);
     }
 
+    fun updateWorkItemDescription(userId: UUID, boardId: UUID, workItemId: Long, description: String) {
+        workItems.getByBoardIdAndWorkItemId(boardId, workItemId)?.let { run {
+            it.description = description
+            workItems.save(it)
+        }}
+    }
+
 }

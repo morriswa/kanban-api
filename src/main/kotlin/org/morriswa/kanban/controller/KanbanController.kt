@@ -3,6 +3,7 @@ package org.morriswa.kanban.controller
 import java.util.UUID
 import org.morriswa.kanban.entity.KanbanBoard
 import org.morriswa.kanban.entity.WorkItem
+import org.morriswa.kanban.model.GenericMessage
 import org.morriswa.kanban.service.KanbanService
 import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.GetMapping
@@ -57,4 +58,15 @@ class KanbanController(
             return ResponseEntity.ok(it)
         } ?: ResponseEntity.notFound().build();
     }
+
+    @PatchMapping("/board/{boardId}/item/{workItemId}/description")
+    fun updateWorkItemStatus(
+        @PathVariable boardId: UUID,
+        @PathVariable workItemId: Long,
+        @RequestParam userId: UUID,
+        @RequestBody request: GenericMessage): ResponseEntity<*> {
+        service.updateWorkItemDescription(userId, boardId, workItemId, request.message);
+        return ResponseEntity.noContent().build<Any>();
+    }
+
 }
