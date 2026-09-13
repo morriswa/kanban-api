@@ -39,4 +39,12 @@ class KanbanService(
         }}
     }
 
+    fun getWorkItem(boardId: UUID, workItemId: Long, userId: UUID): WorkItem? {
+        return workItems.getByBoardIdAndWorkItemId(boardId, workItemId);
+    }
+
+    fun getKanbanBoard(boardId: UUID, userId: UUID): KanbanBoard? {
+        return kanbanBoards.getByBoardId(boardId);
+    }
+
 }

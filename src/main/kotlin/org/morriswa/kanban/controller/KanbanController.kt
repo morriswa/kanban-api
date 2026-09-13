@@ -43,4 +43,18 @@ class KanbanController(
         service.updateWorkItemStatus(boardId, workItemId, transition);
         return ResponseEntity.noContent().build<Any>();
     }
+
+    @GetMapping("/board/{boardId}/item/{workItemId}")
+    fun getWorkItem(@PathVariable boardId: UUID, @PathVariable workItemId: Long, @RequestParam userId: UUID): ResponseEntity<WorkItem> {
+        return service.getWorkItem(boardId, workItemId, userId)?.let {
+            return ResponseEntity.ok(it)
+        } ?: ResponseEntity.notFound().build();
+    }
+
+    @GetMapping("/board/{boardId}")
+    fun getKanbanBoard(@PathVariable boardId: UUID, @RequestParam userId: UUID): ResponseEntity<KanbanBoard> {
+        return service.getKanbanBoard(boardId, userId)?.let {
+            return ResponseEntity.ok(it)
+        } ?: ResponseEntity.notFound().build();
+    }
 }

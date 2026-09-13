@@ -8,4 +8,5 @@ import org.springframework.stereotype.Repository
 @Repository
 interface KanbanBoardRepo : CrudRepository<KanbanBoard, UUID> {
     fun getAllByUserId(userId: UUID): List<KanbanBoard>
+    fun getByBoardId(boardId: UUID): KanbanBoard?
 }
