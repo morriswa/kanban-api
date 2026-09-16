@@ -69,4 +69,15 @@ class KanbanController(
         return ResponseEntity.noContent().build<Any>();
     }
 
+    @PatchMapping("/board/{boardId}/item/{workItemId}/{field}")
+    fun updateWorkItemField(
+        @PathVariable boardId: UUID,
+        @PathVariable workItemId: Long,
+        @PathVariable field: String,
+        @RequestParam userId: UUID,
+        @RequestBody request: GenericMessage): ResponseEntity<*> {
+        service.updateWorkItemField(userId, boardId, workItemId, field, request.message);
+        return ResponseEntity.noContent().build<Any>();
+    }
+
 }

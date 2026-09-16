@@ -54,4 +54,8 @@ class KanbanService(
         }}
     }
 
+    fun updateWorkItemField(userId: UUID, boardId: UUID, workItemId: Long, field: String, message: String) {
+
+    }
+
 }
