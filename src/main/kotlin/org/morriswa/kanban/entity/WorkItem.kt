@@ -14,20 +14,15 @@ class WorkItem(
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
     @Column(name = "id", nullable = false)
-    var id : UUID? = null,
-
+    var id: UUID? = null,
     @Column(name = "board_id", nullable = false)
-    var boardId : UUID,
-
+    var boardId: UUID,
     @Column(name = "work_item_id", nullable = false)
-    var workItemId : Long,
-
+    var workItemId: Long,
     @Column(nullable = false)
-    var status : String = "todo",
-
+    var status: String = "todo",
     @Column(name = "title", nullable = false)
-    var title : String,
-
+    var title: String,
     @Column
-    var description : String? = null,
-);
+    var description: String? = null,
+)

@@ -1,4 +1,5 @@
-package org.morriswa.kanban.model;
+package org.morriswa.kanban.model
 
-
-data class GenericMessage(val message: String);
+data class GenericMessage(
+    val message: String,
+)

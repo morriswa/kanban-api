@@ -1,4 +1,4 @@
-package org.morriswa.kanban.exception;
+package org.morriswa.kanban.exception
 
 /**
  * Creates an individual Validation Error to be thrown as part of Validation Exception
@@ -12,9 +12,8 @@ data class ValidationError(
     val field: String,
     val required: Boolean,
     val rejectedValue: String?,
-    val message: String
+    val message: String,
 )
-
 
 /**
  * AUTHOR: William A. Morris <br></br>
@@ -34,12 +33,15 @@ class ValidationException : Exception {
      * @param errorMessage error message to be provided
      */
     constructor(problemField: String, required: Boolean, problemValue: String, errorMessage: String) : super() {
-        this.validationErrors = mutableListOf(ValidationError(
-            problemField,
-            required,
-            problemValue,
-            errorMessage
-        ))
+        this.validationErrors =
+            mutableListOf(
+                ValidationError(
+                    problemField,
+                    required,
+                    problemValue,
+                    errorMessage,
+                ),
+            )
     }
 
     /**
@@ -66,11 +68,14 @@ class ValidationException : Exception {
      * @param problemValue value passed in request
      * @param errorMessage error message to be provided
      */
-    fun addValidationError(problemField: String, required: Boolean, problemValue: String?, errorMessage: String) {
+    fun addValidationError(
+        problemField: String,
+        required: Boolean,
+        problemValue: String?,
+        errorMessage: String,
+    ) {
         this.validationErrors.add(ValidationError(problemField, required, problemValue, errorMessage))
     }
 
-    fun containsErrors(): Boolean {
-        return !this.validationErrors.isEmpty()
-    }
+    fun containsErrors(): Boolean = !this.validationErrors.isEmpty()
 }

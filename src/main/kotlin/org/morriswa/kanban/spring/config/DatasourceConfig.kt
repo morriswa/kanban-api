@@ -7,7 +7,6 @@ import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
 import org.springframework.context.annotation.Profile
 
-
 /**
  * will provide a Hikari Datasource to be used by JDBC
  *
@@ -34,15 +33,16 @@ class DatasourceConfig {
         val jdbcUrl: String
         run {
             // using provided protocol, hostname, port and database
-            val connectionString = StringBuilder(
-                String.format(
-                    "%s://%s:%s/%s",
-                    db.protocol,
-                    db.hostname,
-                    db.port,
-                    db.database
+            val connectionString =
+                StringBuilder(
+                    String.format(
+                        "%s://%s:%s/%s",
+                        db.protocol,
+                        db.hostname,
+                        db.port,
+                        db.database,
+                    ),
                 )
-            )
 
             // if additional connection params are required by application
             if (!db.connectionProperties.isEmpty()) {

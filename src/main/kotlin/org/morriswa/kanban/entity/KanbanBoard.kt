@@ -15,14 +15,11 @@ class KanbanBoard(
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
     @Column(name = "id", nullable = false)
-    var boardId : UUID? = null,
-
+    var boardId: UUID? = null,
     @Column(name = "user_id", nullable = false)
-    var userId : UUID,
-
+    var userId: UUID,
     @Column(nullable = false)
-    var name : String,
-
+    var name: String,
     @Column(name = "date_created", nullable = false, insertable = false)
-    var dateCreated : Instant? = null,
-);
+    var dateCreated: Instant? = null,
+)

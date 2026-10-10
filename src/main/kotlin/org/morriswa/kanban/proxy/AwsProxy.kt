@@ -17,57 +17,72 @@ import java.util.function.Function
 @Service
 class AwsProxy(
     config: AwsProxyConfig,
-    @param:Value($$"${spring.application.name}") private val applicationName: String
+    @param:Value($$"${spring.application.name}") private val applicationName: String,
 ) {
-    private val client: RestClient = RestClient.builder()
+    private val client: RestClient =
+        RestClient
+            .builder()
             .baseUrl(String.format("%s://%s:%s", config.protocol, config.hostname, config.port))
             .build()
 
-    fun getObjectURL(key: String, seconds: Long): String? {
+    fun getObjectURL(
+        key: String,
+        seconds: Long,
+    ): String? {
         try {
-            return client.method(HttpMethod.GET)
-                    .uri(Function { uri ->  uri
+            return client
+                .method(HttpMethod.GET)
+                .uri(
+                    Function { uri ->
+                        uri
                             .path("/s3")
                             .queryParam("applicationName", applicationName)
                             .queryParam("objectKey", key)
                             .queryParam("seconds", seconds)
                             .build()
-                    }
-                    )
-                    .retrieve()
-                    .body<String>();
+                    },
+                ).retrieve()
+                .body<String>()
         } catch (ex: RestClientResponseException) {
             if (ex.statusCode == HttpStatus.NOT_FOUND) {
-                return null;
+                return null
             }
             throw ex
         }
     }
 
-    fun putObject(key: String, file: MultipartFile) {
-        val body = LinkedMultiValueMap<String, Any>();
+    fun putObject(
+        key: String,
+        file: MultipartFile,
+    ) {
+        val body = LinkedMultiValueMap<String, Any>()
         body.add("file", file.resource)
 
-        client.post()
-            .uri(Function { uri -> uri
+        client
+            .post()
+            .uri(
+                Function { uri ->
+                    uri
+                        .path("/s3")
+                        .queryParam("applicationName", applicationName)
+                        .queryParam("objectKey", key)
+                        .build()
+                },
+            ).body(body)
+            .retrieve()
+            .toBodilessEntity()
+    }
+
+    fun deleteObject(key: String) {
+        client
+            .delete()
+            .uri { uri ->
+                uri
                     .path("/s3")
                     .queryParam("applicationName", applicationName)
                     .queryParam("objectKey", key)
                     .build()
-            }
-            )
-            .body(body)
-            .retrieve()
-            .toBodilessEntity();
-    }
-
-    fun deleteObject(key: String) {
-        client.delete()
-            .uri { uri -> uri.path("/s3")
-                .queryParam("applicationName", applicationName)
-                .queryParam("objectKey", key)
-                .build() }
-            .retrieve()
-            .toBodilessEntity();
+            }.retrieve()
+            .toBodilessEntity()
     }
 }

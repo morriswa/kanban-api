@@ -1,61 +1,73 @@
 package org.morriswa.kanban.service
 
 import jakarta.transaction.Transactional
-import java.util.UUID
 import org.morriswa.kanban.dao.KanbanBoardRepo
 import org.morriswa.kanban.dao.WorkItemRepo
 import org.morriswa.kanban.entity.KanbanBoard
 import org.morriswa.kanban.entity.WorkItem
+import org.morriswa.kanban.exception.ForbiddenRequestException
 import org.springframework.stereotype.Service
+import java.util.UUID
+import kotlin.reflect.KMutableProperty
+import kotlin.reflect.full.memberProperties
 
 @Service
 class KanbanService(
     private val kanbanBoards: KanbanBoardRepo,
-    private val workItems: WorkItemRepo
+    private val workItems: WorkItemRepo,
 ) {
-    fun createKanbanBoard(request: KanbanBoard): KanbanBoard {
-        return kanbanBoards.save(request);
+    companion object {
+        val WORK_ITEM_UPDATABLE_PROPERTIES = listOf("description", "status", "title")
     }
 
-    fun getUserKanbanBoards(userId: UUID): List<KanbanBoard> {
-        return kanbanBoards.getAllByUserId(userId);
-    }
+    fun createKanbanBoard(request: KanbanBoard): KanbanBoard = kanbanBoards.save(request)
+
+    fun getUserKanbanBoards(userId: UUID): List<KanbanBoard> = kanbanBoards.getAllByUserId(userId)
 
     @Transactional
     fun createWorkItem(request: WorkItem): WorkItem {
         request.workItemId = workItems.nextWorkItemIdForBoard(request.boardId)
-        return workItems.save(request);
+        return workItems.save(request)
     }
 
-    fun getKanbanBoardWorkItems(userId: UUID, boardId: UUID): List<WorkItem> {
+    fun getKanbanBoardWorkItems(
+        userId: UUID,
+        boardId: UUID,
+    ): List<WorkItem> {
         // TODO access control
-        return workItems.getAllByBoardId(boardId);
+        return workItems.getAllByBoardId(boardId)
     }
 
-    fun updateWorkItemStatus(boardId: UUID, workItemId: Long, status: String) {
-        workItems.getByBoardIdAndWorkItemId(boardId, workItemId)?.let { run {
-            it.status = status
-            workItems.save(it)
-        }}
+    fun getWorkItem(
+        boardId: UUID,
+        workItemId: Long,
+        userId: UUID,
+    ): WorkItem? = workItems.getByBoardIdAndWorkItemId(boardId, workItemId)
+
+    fun getKanbanBoard(
+        boardId: UUID,
+        userId: UUID,
+    ): KanbanBoard? = kanbanBoards.getByBoardId(boardId)
+
+    @Suppress("UNCHECKED_CAST")
+    fun updateWorkItemField(
+        userId: UUID,
+        boardId: UUID,
+        workItemId: Long,
+        field: String,
+        message: String,
+    ) {
+        if (!WORK_ITEM_UPDATABLE_PROPERTIES.contains(field)) {
+            throw ForbiddenRequestException("not updatable field")
+        }
+        val board = kanbanBoards.getByBoardId(boardId)
+        if (board?.userId != userId) {
+            throw ForbiddenRequestException("not your board")
+        }
+        workItems.getByBoardIdAndWorkItemId(boardId, workItemId)?.let { workItem ->
+            val field = workItem::class.memberProperties.firstOrNull { it.name == field } as? KMutableProperty<WorkItem>
+            field?.setter?.call(workItem, message)
+            workItems.save(workItem)
+        }
     }
-
-    fun getWorkItem(boardId: UUID, workItemId: Long, userId: UUID): WorkItem? {
-        return workItems.getByBoardIdAndWorkItemId(boardId, workItemId);
-    }
-
-    fun getKanbanBoard(boardId: UUID, userId: UUID): KanbanBoard? {
-        return kanbanBoards.getByBoardId(boardId);
-    }
-
-    fun updateWorkItemDescription(userId: UUID, boardId: UUID, workItemId: Long, description: String) {
-        workItems.getByBoardIdAndWorkItemId(boardId, workItemId)?.let { run {
-            it.description = description
-            workItems.save(it)
-        }}
-    }
-
-    fun updateWorkItemField(userId: UUID, boardId: UUID, workItemId: Long, field: String, message: String) {
-
-    }
-
 }

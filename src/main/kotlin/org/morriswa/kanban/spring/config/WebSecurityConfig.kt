@@ -1,4 +1,4 @@
-package org.morriswa.kanban.spring.config;
+package org.morriswa.kanban.spring.config
 
 import lombok.extern.slf4j.Slf4j
 import org.springframework.context.annotation.Bean
@@ -32,18 +32,20 @@ class WebSecurityConfig {
     fun corsConfigurationSource(config: Properties.CorsProps): CorsConfigurationSource {
         // configuration for Secured Routes
 
-        val secureRoutesCors: CorsConfiguration = object : CorsConfiguration() {
-            init {
-                allowedOrigins = config.getAllowedOrigins();
-                allowedMethods = listOf("GET", "POST", "PATCH", "DELETE", "OPTIONS");
-                allowedHeaders = listOf(
-                    HttpHeaders.CONTENT_TYPE,
-                    HttpHeaders.CONTENT_LENGTH,
-                    HttpHeaders.AUTHORIZATION
-                );
-                allowCredentials = true;
+        val secureRoutesCors: CorsConfiguration =
+            object : CorsConfiguration() {
+                init {
+                    allowedOrigins = config.getAllowedOrigins()
+                    allowedMethods = listOf("GET", "POST", "PATCH", "DELETE", "OPTIONS")
+                    allowedHeaders =
+                        listOf(
+                            HttpHeaders.CONTENT_TYPE,
+                            HttpHeaders.CONTENT_LENGTH,
+                            HttpHeaders.AUTHORIZATION,
+                        )
+                    allowCredentials = true
+                }
             }
-        }
 
         // cors configuration will vary based on url
         val sources = UrlBasedCorsConfigurationSource()
@@ -59,7 +61,7 @@ class WebSecurityConfig {
     @Throws(Exception::class)
     fun configure(
         http: HttpSecurity,
-        corsConfigurationSource: CorsConfigurationSource?
+        corsConfigurationSource: CorsConfigurationSource?,
     ): SecurityFilterChain? {
         http // All http requests will...
             // Be rejected unless

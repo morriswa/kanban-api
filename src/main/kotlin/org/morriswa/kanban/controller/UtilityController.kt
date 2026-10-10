@@ -12,7 +12,5 @@ import org.springframework.web.bind.annotation.RestController
 @RestController
 class UtilityController {
     @GetMapping("/actuator/health")
-    fun healthEndpoint(): ResponseEntity<*> {
-        return ResponseEntity.ok(GenericMessage("Hello world!"))
-    }
+    fun healthEndpoint(): ResponseEntity<*> = ResponseEntity.ok(GenericMessage("Hello world!"))
 }

@@ -18,7 +18,6 @@ import org.springframework.web.bind.annotation.ControllerAdvice
 import org.springframework.web.bind.annotation.ExceptionHandler
 import org.springframework.web.context.request.WebRequest
 
-
 /**
  * provides error handlers for all controllers
  *
@@ -29,13 +28,16 @@ import org.springframework.web.context.request.WebRequest
 @ControllerAdvice
 @RequiredArgsConstructor
 class WebErrorHandler(
-    private val objectMapper: ObjectMapper
+    private val objectMapper: ObjectMapper,
 ) {
     private val log = LoggerFactory.getLogger(WebErrorHandler::class.java)
 
     // Generic Internal Server Error handler
     @ExceptionHandler(Exception::class) // Catch any and all unexpected exceptions thrown in any controller
-    fun internalServerError(e: Exception, r: WebRequest?): ResponseEntity<*> {
+    fun internalServerError(
+        e: Exception,
+        r: WebRequest?,
+    ): ResponseEntity<*> {
         log.error("Encountered unexpected (500) error: ", e)
 
         // and return a 500 with as much relevant information as they deserve
@@ -44,9 +46,12 @@ class WebErrorHandler(
 
     // Generic Data Access Exception handler
     @ExceptionHandler(
-        DataAccessException::class
+        DataAccessException::class,
     ) // Catch any and all unexpected exceptions thrown in any controller
-    fun dataAccessExceptionHandler(dae: Exception, r: WebRequest?): ResponseEntity<*> {
+    fun dataAccessExceptionHandler(
+        dae: Exception,
+        r: WebRequest?,
+    ): ResponseEntity<*> {
         log.error("Encountered unexpected data access exception {}: ", dae.message, dae)
 
         // and return a 500 with as much relevant information as they deserve
@@ -54,22 +59,31 @@ class WebErrorHandler(
     }
 
     @ExceptionHandler( // catches expected exceptions including...
-        BadRequestException::class // Bad Requests...
-        , HttpMessageNotReadableException::class
+        BadRequestException::class, // Bad Requests...
+        HttpMessageNotReadableException::class,
     )
-    fun badRequest(e: Exception, r: WebRequest?): ResponseEntity<*> {
+    fun badRequest(
+        e: Exception,
+        r: WebRequest?,
+    ): ResponseEntity<*> {
         // and assume user fault [400]
-        return ResponseEntity.badRequest().contentType(MediaType.APPLICATION_JSON)
+        return ResponseEntity
+            .badRequest()
+            .contentType(MediaType.APPLICATION_JSON)
             .body(objectMapper.writeValueAsString(GenericMessage(e.message ?: "No message provided")))
     }
 
     @ExceptionHandler( // catches expected exceptions including...
-        ForbiddenRequestException::class // really Bad Requests...
+        ForbiddenRequestException::class, // really Bad Requests...
     )
     @Throws(JsonProcessingException::class)
-    fun forbiddenRequest(e: Exception, r: WebRequest?): ResponseEntity<*> {
+    fun forbiddenRequest(
+        e: Exception,
+        r: WebRequest?,
+    ): ResponseEntity<*> {
         // and assume user fault [400]
-        return ResponseEntity.status(HttpStatus.FORBIDDEN)
+        return ResponseEntity
+            .status(HttpStatus.FORBIDDEN)
             .contentType(MediaType.APPLICATION_JSON)
             .body(objectMapper.writeValueAsString(GenericMessage(e.message ?: "No message provided")))
     }
@@ -79,7 +93,9 @@ class WebErrorHandler(
     fun validationErrors(e: Exception?, r: WebRequest?): ResponseEntity<*> {
         val ve = e as ValidationException
         // and assume user fault [400]
-        return ResponseEntity.badRequest().contentType(MediaType.APPLICATION_JSON)
+        return ResponseEntity
+            .badRequest()
+            .contentType(MediaType.APPLICATION_JSON)
             .body(objectMapper.writeValueAsString(ve.validationErrors))
     }
 }
