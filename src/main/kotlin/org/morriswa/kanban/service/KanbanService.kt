@@ -30,7 +30,7 @@ class KanbanService(
         board: KanbanBoard? = null,
     ): Boolean {
         val resolvedBoard = board ?: kanbanBoards.getByBoardId(boardId)
-        return resolvedBoard?.userId != userId
+        return resolvedBoard?.userId == userId
     }
 
     @Transactional
