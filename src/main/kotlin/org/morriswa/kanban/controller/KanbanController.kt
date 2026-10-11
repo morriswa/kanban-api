@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.PatchMapping
 import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.RequestBody
+import org.springframework.web.bind.annotation.RequestHeader
 import org.springframework.web.bind.annotation.RequestParam
 import org.springframework.web.bind.annotation.RestController
 import java.util.UUID
@@ -31,8 +32,9 @@ class KanbanController(
     @PostMapping("/workItems")
     fun createWorkItem(
         @RequestBody request: WorkItem,
+        @RequestHeader(Headers.USER_ID) userId: UUID,
     ): ResponseEntity<*> {
-        service.createWorkItem(request)
+        service.createWorkItem(userId, request)
         return ResponseEntity.ok().build<Any>()
     }
 

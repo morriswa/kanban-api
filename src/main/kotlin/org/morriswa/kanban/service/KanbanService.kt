@@ -24,8 +24,23 @@ class KanbanService(
 
     fun getUserKanbanBoards(userId: UUID): List<KanbanBoard> = kanbanBoards.getAllByUserId(userId)
 
+    private fun userOwnsBoard(
+        userId: UUID,
+        boardId: UUID,
+        board: KanbanBoard? = null,
+    ): Boolean {
+        val resolvedBoard = board ?: kanbanBoards.getByBoardId(boardId)
+        return resolvedBoard?.userId != userId
+    }
+
     @Transactional
-    fun createWorkItem(request: WorkItem): WorkItem {
+    fun createWorkItem(
+        userId: UUID,
+        request: WorkItem,
+    ): WorkItem {
+        if (!userOwnsBoard(userId, request.boardId)) {
+            throw ForbiddenRequestException("not your board")
+        }
         request.workItemId = workItems.nextWorkItemIdForBoard(request.boardId)
         return workItems.save(request)
     }
@@ -34,7 +49,9 @@ class KanbanService(
         userId: UUID,
         boardId: UUID,
     ): List<WorkItem> {
-        // TODO access control
+        if (!userOwnsBoard(userId, boardId)) {
+            throw ForbiddenRequestException("not your board")
+        }
         return workItems.getAllByBoardId(boardId)
     }
 
@@ -42,12 +59,22 @@ class KanbanService(
         boardId: UUID,
         workItemId: Long,
         userId: UUID,
-    ): WorkItem? = workItems.getByBoardIdAndWorkItemId(boardId, workItemId)
+    ): WorkItem? {
+        if (!userOwnsBoard(userId, boardId)) {
+            throw ForbiddenRequestException("not your board")
+        }
+        return workItems.getByBoardIdAndWorkItemId(boardId, workItemId)
+    }
 
     fun getKanbanBoard(
         boardId: UUID,
         userId: UUID,
-    ): KanbanBoard? = kanbanBoards.getByBoardId(boardId)
+    ): KanbanBoard? {
+        if (!userOwnsBoard(userId, boardId)) {
+            throw ForbiddenRequestException("not your board")
+        }
+        return kanbanBoards.getByBoardId(boardId)
+    }
 
     @Suppress("UNCHECKED_CAST")
     fun updateWorkItemField(
@@ -60,8 +87,7 @@ class KanbanService(
         if (!WORK_ITEM_UPDATABLE_PROPERTIES.contains(field)) {
             throw ForbiddenRequestException("not updatable field")
         }
-        val board = kanbanBoards.getByBoardId(boardId)
-        if (board?.userId != userId) {
+        if (!userOwnsBoard(userId, boardId)) {
             throw ForbiddenRequestException("not your board")
         }
         workItems.getByBoardIdAndWorkItemId(boardId, workItemId)?.let { workItem ->
