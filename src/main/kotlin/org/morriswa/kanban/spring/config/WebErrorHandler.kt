@@ -2,8 +2,6 @@ package org.morriswa.kanban.spring.config
 
 import com.fasterxml.jackson.core.JsonProcessingException
 import com.fasterxml.jackson.databind.ObjectMapper
-import lombok.RequiredArgsConstructor
-import lombok.extern.slf4j.Slf4j
 import org.morriswa.kanban.exception.BadRequestException
 import org.morriswa.kanban.exception.ForbiddenRequestException
 import org.morriswa.kanban.exception.ValidationException
@@ -24,9 +22,7 @@ import org.springframework.web.context.request.WebRequest
  * @author William A. Morris
  * @since 2024-01-19
  */
-@Slf4j
 @ControllerAdvice
-@RequiredArgsConstructor
 class WebErrorHandler(
     private val objectMapper: ObjectMapper,
 ) {

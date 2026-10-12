@@ -1,6 +1,5 @@
 package org.morriswa.kanban.spring.config
 
-import lombok.extern.slf4j.Slf4j
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
 import org.springframework.http.HttpHeaders
@@ -18,7 +17,6 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource
  * @author William A. Morris
  * @since 2024-01-19
  */
-@Slf4j
 @Configuration
 @EnableWebSecurity // Enables Spring Security for this application
 @EnableMethodSecurity

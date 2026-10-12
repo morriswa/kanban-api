@@ -1,6 +1,5 @@
 package org.morriswa.kanban.proxy
 
-import lombok.extern.slf4j.Slf4j
 import org.morriswa.kanban.spring.config.Properties.AwsProxyConfig
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.http.HttpMethod
@@ -13,7 +12,6 @@ import org.springframework.web.client.body
 import org.springframework.web.multipart.MultipartFile
 import java.util.function.Function
 
-@Slf4j
 @Service
 class AwsProxy(
     config: AwsProxyConfig,
