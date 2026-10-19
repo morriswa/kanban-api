@@ -1,7 +1,5 @@
 package org.morriswa.kanban.spring.config
 
-import com.fasterxml.jackson.core.JsonProcessingException
-import com.fasterxml.jackson.databind.ObjectMapper
 import org.morriswa.kanban.exception.BadRequestException
 import org.morriswa.kanban.exception.ForbiddenRequestException
 import org.morriswa.kanban.exception.ValidationException
@@ -14,7 +12,7 @@ import org.springframework.http.ResponseEntity
 import org.springframework.http.converter.HttpMessageNotReadableException
 import org.springframework.web.bind.annotation.ControllerAdvice
 import org.springframework.web.bind.annotation.ExceptionHandler
-import org.springframework.web.context.request.WebRequest
+import tools.jackson.databind.ObjectMapper
 
 /**
  * provides error handlers for all controllers
@@ -30,38 +28,29 @@ class WebErrorHandler(
 
     // Generic Internal Server Error handler
     @ExceptionHandler(Exception::class) // Catch any and all unexpected exceptions thrown in any controller
-    fun internalServerError(
-        e: Exception,
-        r: WebRequest?,
-    ): ResponseEntity<*> {
+    fun internalServerError(e: Exception): ResponseEntity<*> {
         log.error("Encountered unexpected (500) error: ", e)
 
         // and return a 500 with as much relevant information as they deserve
-        return ResponseEntity.internalServerError().body<String?>(e.message)
+        return ResponseEntity.internalServerError().body(e.message)
     }
 
     // Generic Data Access Exception handler
     @ExceptionHandler(
         DataAccessException::class,
     ) // Catch any and all unexpected exceptions thrown in any controller
-    fun dataAccessExceptionHandler(
-        dae: Exception,
-        r: WebRequest?,
-    ): ResponseEntity<*> {
+    fun dataAccessExceptionHandler(dae: Exception): ResponseEntity<*> {
         log.error("Encountered unexpected data access exception {}: ", dae.message, dae)
 
         // and return a 500 with as much relevant information as they deserve
-        return ResponseEntity.internalServerError().build<Any?>()
+        return ResponseEntity.internalServerError().build<Void>()
     }
 
     @ExceptionHandler( // catches expected exceptions including...
         BadRequestException::class, // Bad Requests...
         HttpMessageNotReadableException::class,
     )
-    fun badRequest(
-        e: Exception,
-        r: WebRequest?,
-    ): ResponseEntity<*> {
+    fun badRequest(e: Exception): ResponseEntity<*> {
         // and assume user fault [400]
         return ResponseEntity
             .badRequest()
@@ -72,11 +61,7 @@ class WebErrorHandler(
     @ExceptionHandler( // catches expected exceptions including...
         ForbiddenRequestException::class, // really Bad Requests...
     )
-    @Throws(JsonProcessingException::class)
-    fun forbiddenRequest(
-        e: Exception,
-        r: WebRequest?,
-    ): ResponseEntity<*> {
+    fun forbiddenRequest(e: Exception): ResponseEntity<*> {
         // and assume user fault [400]
         return ResponseEntity
             .status(HttpStatus.FORBIDDEN)
@@ -85,8 +70,7 @@ class WebErrorHandler(
     }
 
     @ExceptionHandler(ValidationException::class) // exception handler for expected validation errors
-    @Throws(JsonProcessingException::class)
-    fun validationErrors(e: Exception?, r: WebRequest?): ResponseEntity<*> {
+    fun validationErrors(e: Exception): ResponseEntity<*> {
         val ve = e as ValidationException
         // and assume user fault [400]
         return ResponseEntity
