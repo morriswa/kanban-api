@@ -42,12 +42,14 @@ class TeamService(
     fun addMember(
         userId: UUID,
         teamId: UUID,
-        newMemberUserId: UUID,
+        newMemberEmail: String,
     ) {
         if (!userInTeam(userId, teamId)) {
             throw BadRequestException("User ID $userId does not exist in team $teamId roster")
         } else {
-            teamRoster.save(TeamRoster(teamId = teamId, userId = newMemberUserId))
+            userProxy.getUser(newMemberEmail)?.let {
+                teamRoster.save(TeamRoster(teamId = teamId, userId = it.userId))
+            } ?: throw BadRequestException("Could not find user with email $newMemberEmail")
         }
     }
 
@@ -60,7 +62,7 @@ class TeamService(
         } else {
             val roster = teamRoster.getAllByTeamId(teamId)
             val teamMemberIds = roster.map { it.userId }
-            return userProxy.getUsers(teamMemberIds)
+            return userProxy.getUserAccounts(teamMemberIds)
         }
     }
 }

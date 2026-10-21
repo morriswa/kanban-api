@@ -1,9 +1,10 @@
 package org.morriswa.kanban.controller
 
+import java.util.UUID
 import org.morriswa.kanban.entity.Team
+import org.morriswa.kanban.model.GenericMessage
 import org.morriswa.kanban.model.TeamWire
 import org.morriswa.kanban.model.User
-import org.morriswa.kanban.service.KanbanService
 import org.morriswa.kanban.service.TeamService
 import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.GetMapping
@@ -12,7 +13,6 @@ import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.RequestHeader
 import org.springframework.web.bind.annotation.RestController
-import java.util.UUID
 
 @RestController
 class TeamsController(
@@ -27,13 +27,13 @@ class TeamsController(
         return ResponseEntity.noContent().build()
     }
 
-    @PostMapping("/team/{teamId}/member/{newMemberUserId}")
+    @PostMapping("/team/{teamId}/members")
     fun addMember(
         @RequestHeader(Headers.USER_ID) userId: UUID,
         @PathVariable teamId: UUID,
-        @PathVariable newMemberUserId: UUID,
+        @RequestBody request: GenericMessage,
     ): ResponseEntity<Void> {
-        teamService.addMember(userId, teamId, newMemberUserId)
+        teamService.addMember(userId, teamId, request.message)
         return ResponseEntity.noContent().build()
     }
 
