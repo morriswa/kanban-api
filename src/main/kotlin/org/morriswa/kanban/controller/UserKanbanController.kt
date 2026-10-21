@@ -36,9 +36,9 @@ class UserKanbanController(
     fun createWorkItem(
         @RequestBody request: WorkItem,
         @RequestHeader(Headers.USER_ID) userId: UUID,
-    ): ResponseEntity<*> {
+    ): ResponseEntity<Void> {
         service.createWorkItem(userId, request)
-        return ResponseEntity.ok().build<Any>()
+        return ResponseEntity.noContent().build()
     }
 
     @GetMapping("/workItems")
