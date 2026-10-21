@@ -3,6 +3,7 @@ package org.morriswa.kanban.controller
 import org.morriswa.kanban.entity.KanbanBoard
 import org.morriswa.kanban.entity.WorkItem
 import org.morriswa.kanban.model.GenericMessage
+import org.morriswa.kanban.model.WorkItemWire
 import org.morriswa.kanban.service.KanbanService
 import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.GetMapping
@@ -34,7 +35,7 @@ class UserKanbanController(
 
     @PostMapping("/workItems")
     fun createWorkItem(
-        @RequestBody request: WorkItem,
+        @RequestBody request: WorkItemWire,
         @RequestHeader(Headers.USER_ID) userId: UUID,
     ): ResponseEntity<Void> {
         service.createWorkItem(userId, request)

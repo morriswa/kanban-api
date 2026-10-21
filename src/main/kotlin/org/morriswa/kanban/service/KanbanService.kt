@@ -6,6 +6,8 @@ import org.morriswa.kanban.dao.WorkItemRepo
 import org.morriswa.kanban.entity.KanbanBoard
 import org.morriswa.kanban.entity.WorkItem
 import org.morriswa.kanban.exception.ForbiddenRequestException
+import org.morriswa.kanban.model.WorkItemWire
+import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Service
 import java.util.UUID
 import kotlin.reflect.KMutableProperty
@@ -16,6 +18,8 @@ class KanbanService(
     private val kanbanBoards: KanbanBoardRepo,
     private val workItems: WorkItemRepo,
 ) {
+    private val log = LoggerFactory.getLogger(this.javaClass)
+
     companion object {
         val WORK_ITEM_UPDATABLE_PROPERTIES = listOf("description", "status", "title")
     }
@@ -36,13 +40,21 @@ class KanbanService(
     @Transactional
     fun createWorkItem(
         userId: UUID,
-        request: WorkItem,
+        request: WorkItemWire,
     ): WorkItem {
         if (!userOwnsBoard(userId, request.boardId)) {
             throw ForbiddenRequestException("not your board")
         }
-        request.workItemId = workItems.nextWorkItemIdForBoard(request.boardId)
-        return workItems.save(request)
+        val workItem =
+            WorkItem(
+                workItemId = workItems.nextWorkItemIdForBoard(request.boardId),
+                boardId = request.boardId,
+                status = request.status,
+                title = request.title,
+                description = request.description,
+            )
+        log.debug("Creating work item ${workItem.workItemId}")
+        return workItems.save(workItem)
     }
 
     fun getKanbanBoardWorkItems(
