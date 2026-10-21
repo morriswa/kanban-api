@@ -1,0 +1,62 @@
+# This workflow will build a Java project with Maven, and cache/restore any dependencies to improve the workflow execution time
+# For more information see: https://docs.github.com/en/actions/automating-builds-and-tests/building-and-testing-java-with-maven
+
+# This workflow uses actions that are not certified by GitHub.
+# They are provided by a third-party and are governed by
+# separate terms of service, privacy policy, and support
+# documentation.
+
+#
+# AUTHOR: William A. Morris
+# CREATION_DATE: 2024-08-28
+# PURPOSE:
+#   whenever new code is pushed to the main branch, this file will execute the following steps
+#   in order to publish this application as a Docker Container on Dockerhub
+#   - run unit tests
+#   - build the project and create a Java ARchive (JAR)
+#   - create Docker Container from generated application artifacts
+#   - publish container
+
+name: Build, Test, Publish
+
+on:
+  push:
+    branches: [ "main" ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+
+    - uses: actions/checkout@v6
+
+    - name: Set up JDK 21
+      uses: actions/setup-java@v5
+      with:
+        java-version: '21'
+        distribution: 'corretto'
+
+    - name: Login to Docker
+      uses: docker/login-action@v4
+      with:
+        username: morriswa
+        password: ${{ secrets.DOCKERPASSWORD }}
+
+    - name: Ktlint
+      run: ./gradlew ktlintCheck
+
+    - name: Build
+      run: |
+        export APP_VERSION=$(gradle properties -q | awk '/^version:/ {print $2}')
+        ./gradlew bootJar
+        cp build/libs/kanban-api-$APP_VERSION.jar app.jar
+
+    - name: Containerize
+      run: |
+        export APP_VERSION=$(gradle properties -q | awk '/^version:/ {print $2}')
+        docker build . -t morriswa/kanban-api:$APP_VERSION
+
+    - name: Publish
+      run: |
+        export APP_VERSION=$(gradle properties -q | awk '/^version:/ {print $2}')
+        docker push morriswa/kanban-api:$APP_VERSION

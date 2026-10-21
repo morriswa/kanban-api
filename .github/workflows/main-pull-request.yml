@@ -20,8 +20,6 @@
 name: Build, Test, Publish
 
 on:
-  push:
-    branches: [ "main" ]
   pull_request:
     branches: [ "main" ]
 
@@ -49,16 +47,15 @@ jobs:
 
     - name: Build
       run: |
-        export APP_VERSION=$(gradle properties -q | awk '/^version:/ {print $2}')
         ./gradlew bootJar
-        cp build/libs/kanban-api-$APP_VERSION.jar app.jar
+        cp build/libs/*.jar app.jar
 
     - name: Containerize
       run: |
-        export APP_VERSION=$(gradle properties -q | awk '/^version:/ {print $2}')
+        export APP_VERSION=$(gradle properties -q | awk '/^version:/ {print $2}')-SNAPSHOT
         docker build . -t morriswa/kanban-api:$APP_VERSION
 
     - name: Publish
       run: |
-        export APP_VERSION=$(gradle properties -q | awk '/^version:/ {print $2}')
+        export APP_VERSION=$(gradle properties -q | awk '/^version:/ {print $2}')-SNAPSHOT
         docker push morriswa/kanban-api:$APP_VERSION
