@@ -20,8 +20,6 @@
 name: Build, Test, Publish
 
 on:
-  push:
-    branches: [ "main" ]
   pull_request:
     branches: [ "main" ]
 
@@ -49,7 +47,7 @@ jobs:
 
     - name: Build
       run: |
-        export APP_VERSION=$(gradle properties -q | awk '/^version:/ {print $2}')
+        export APP_VERSION=$(gradle properties -q | awk '/^version:/ {print $2}')-SNAPSHOT
         ./gradlew bootJar
         cp build/libs/kanban-api-$APP_VERSION.jar app.jar
 
