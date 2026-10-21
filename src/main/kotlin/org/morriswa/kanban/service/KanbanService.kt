@@ -6,7 +6,6 @@ import org.morriswa.kanban.dao.WorkItemRepo
 import org.morriswa.kanban.entity.KanbanBoard
 import org.morriswa.kanban.entity.WorkItem
 import org.morriswa.kanban.exception.ForbiddenRequestException
-import org.morriswa.kanban.model.TeamWire
 import org.springframework.stereotype.Service
 import java.util.UUID
 import kotlin.reflect.KMutableProperty
