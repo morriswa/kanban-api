@@ -104,8 +104,10 @@ class KanbanService(
         }
         workItems.getByBoardIdAndWorkItemId(boardId, workItemId)?.let { workItem ->
             val field = workItem::class.memberProperties.firstOrNull { it.name == field } as? KMutableProperty<WorkItem>
-            field?.setter?.call(workItem, message)
-            workItems.save(workItem)
+            field?.setter?.let {
+                it.call(workItem, message)
+                workItems.save(workItem)
+            } ?: throw RuntimeException("for some reason we couldnt find the field $field")
         }
     }
 }
