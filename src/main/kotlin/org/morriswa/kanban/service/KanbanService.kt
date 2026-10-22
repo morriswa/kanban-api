@@ -95,19 +95,22 @@ class KanbanService(
         workItemId: Long,
         field: String,
         message: String,
-    ) {
+    ): WorkItem? {
         if (!WORK_ITEM_UPDATABLE_PROPERTIES.contains(field)) {
             throw ForbiddenRequestException("not updatable field")
         }
         if (!userOwnsBoard(userId, boardId)) {
             throw ForbiddenRequestException("not your board")
         }
-        workItems.getByBoardIdAndWorkItemId(boardId, workItemId)?.let { workItem ->
+        return workItems.getByBoardIdAndWorkItemId(boardId, workItemId)?.let { workItem ->
             val field = workItem::class.memberProperties.firstOrNull { it.name == field } as? KMutableProperty<WorkItem>
-            field?.setter?.let {
+            if (field?.setter == null) {
+                throw RuntimeException("for some reason we couldnt find or access the field $field")
+            }
+            field.setter.let {
                 it.call(workItem, message)
-                workItems.save(workItem)
-            } ?: throw RuntimeException("for some reason we couldnt find the field $field")
+                return workItems.save(workItem)
+            }
         }
     }
 }

@@ -76,8 +76,8 @@ class UserKanbanController(
         @PathVariable field: String,
         @RequestParam userId: UUID,
         @RequestBody request: GenericMessage,
-    ): ResponseEntity<*> {
-        service.updateWorkItemField(userId, boardId, workItemId, field, request.message)
-        return ResponseEntity.noContent().build<Any>()
-    }
+    ): ResponseEntity<Void> =
+        service.updateWorkItemField(userId, boardId, workItemId, field, request.message)?.let {
+            ResponseEntity.noContent().build()
+        } ?: ResponseEntity.notFound().build()
 }
