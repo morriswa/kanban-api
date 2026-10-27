@@ -65,4 +65,12 @@ class TeamService(
             return userProxy.getUserAccounts(teamMemberIds)
         }
     }
+
+    fun getTeams(userId: UUID): List<Team> =
+        teamRoster.getAllByUserId(userId).map {
+            it.teamId!!.let { teamId ->
+                teams.getByTeamId(teamId)
+                    ?: throw RuntimeException("Team $teamId does not exist, but there are roster records...")
+            }
+        }
 }
