@@ -34,3 +34,7 @@ db:
 aws-api:
   hostname: localhost
   port: 8100
+
+user-api:
+  hostname: localhost
+  port: 8001

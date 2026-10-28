@@ -1,13 +1,16 @@
 package org.morriswa.kanban.service
 
+import org.morriswa.kanban.dao.KanbanBoardRepo
 import org.morriswa.kanban.dao.TeamRepo
 import org.morriswa.kanban.dao.TeamRosterRepo
+import org.morriswa.kanban.entity.KanbanBoard
 import org.morriswa.kanban.entity.Team
 import org.morriswa.kanban.entity.TeamRoster
 import org.morriswa.kanban.exception.BadRequestException
 import org.morriswa.kanban.model.TeamWire
 import org.morriswa.kanban.model.User
 import org.morriswa.kanban.proxy.UserProxy
+import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Service
 import java.util.UUID
 
@@ -15,8 +18,11 @@ import java.util.UUID
 class TeamService(
     private val teams: TeamRepo,
     private val teamRoster: TeamRosterRepo,
+    private val boards: KanbanBoardRepo,
     private val userProxy: UserProxy,
 ) {
+    private val log = LoggerFactory.getLogger(javaClass)
+
     fun createTeam(
         userId: UUID,
         request: TeamWire,
@@ -31,13 +37,13 @@ class TeamService(
         if (!userInTeam(userId, teamId)) {
             throw BadRequestException("User ID $userId does not exist in team $teamId roster")
         } else {
-            teams.getByTeamIdAndUserId(teamId, userId)
+            teams.getByTeamId(teamId)
         }
 
     fun userInTeam(
         userId: UUID,
         teamId: UUID,
-    ): Boolean = teamRoster.existsByTeamIdAndUserId(teamId, userId)
+    ): Boolean = teamRoster.existsByTeamIdAndUserId(teamId, userId) || teams.getByTeamId(teamId)?.userId == userId
 
     fun addMember(
         userId: UUID,
@@ -76,5 +82,28 @@ class TeamService(
                 }
             }
         return usersTeams + memberOfTeams
+    }
+
+    fun createBoard(
+        userId: UUID,
+        teamId: UUID,
+        request: KanbanBoard,
+    ) {
+        if (!userInTeam(userId, teamId)) {
+            throw BadRequestException("User ID $userId does not exist in team $teamId")
+        }
+        val newTeamBoard = KanbanBoard(teamId = teamId, name = request.name)
+        boards.save(newTeamBoard)
+        log.info("Board created for team $teamId by user $userId")
+    }
+
+    fun getBoards(
+        userId: UUID,
+        teamId: UUID,
+    ): List<KanbanBoard> {
+        if (!userInTeam(userId, teamId)) {
+            throw BadRequestException("User ID $userId does not exist in team $teamId")
+        }
+        return boards.getAllByTeamId(teamId)
     }
 }

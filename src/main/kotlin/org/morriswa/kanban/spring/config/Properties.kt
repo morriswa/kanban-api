@@ -28,6 +28,13 @@ class Properties {
         val port: String,
     )
 
+    @ConfigurationProperties(prefix = "user-api")
+    data class UserProxyConfig(
+        val protocol: String = "http",
+        val hostname: String,
+        val port: String,
+    )
+
     @ConfigurationProperties(prefix = "kanban-api")
     data class KanbanApiConfig(
         val endpointRules: EndpointRulesConfig,

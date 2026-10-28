@@ -14,10 +14,12 @@ import java.util.UUID
 class KanbanBoard(
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
-    @Column(name = "id", nullable = false)
+    @Column(name = "id", nullable = false, insertable = false, updatable = false)
     var boardId: UUID? = null,
-    @Column(name = "user_id", nullable = false)
-    var userId: UUID,
+    @Column(name = "user_id")
+    var userId: UUID? = null,
+    @Column(name = "team_id")
+    var teamId: UUID? = null,
     @Column(nullable = false)
     var name: String,
     @Column(name = "date_created", nullable = false, insertable = false)
