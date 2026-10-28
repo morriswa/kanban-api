@@ -66,11 +66,15 @@ class TeamService(
         }
     }
 
-    fun getTeams(userId: UUID): List<Team> =
-        teamRoster.getAllByUserId(userId).map {
-            it.teamId!!.let { teamId ->
-                teams.getByTeamId(teamId)
-                    ?: throw RuntimeException("Team $teamId does not exist, but there are roster records...")
+    fun getTeams(userId: UUID): List<Team> {
+        val usersTeams = teams.getAllByUserId(userId)
+        val memberOfTeams =
+            teamRoster.getAllByUserId(userId).map {
+                it.teamId!!.let { teamId ->
+                    teams.getByTeamId(teamId)
+                        ?: throw RuntimeException("Team $teamId does not exist, but there are roster records...")
+                }
             }
-        }
+        return usersTeams + memberOfTeams
+    }
 }

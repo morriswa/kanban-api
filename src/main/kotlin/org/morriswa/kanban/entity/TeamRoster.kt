@@ -22,7 +22,7 @@ data class TeamRosterId(
 class TeamRoster(
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
-    @Column(name = "id", insertable = false)
+    @Column(name = "team_id", insertable = false)
     var teamId: UUID? = null,
     @Id
     @Column(name = "user_id", nullable = false)

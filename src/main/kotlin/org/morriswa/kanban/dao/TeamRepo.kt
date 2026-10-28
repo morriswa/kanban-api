@@ -13,4 +13,6 @@ interface TeamRepo : CrudRepository<Team, UUID> {
     ): Team?
 
     fun getByTeamId(teamId: UUID): Team?
+
+    fun getAllByUserId(userId: UUID): List<Team>
 }

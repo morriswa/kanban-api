@@ -27,7 +27,7 @@ class TeamsController(
         return ResponseEntity.noContent().build()
     }
 
-    @PostMapping("/teams")
+    @GetMapping("/teams")
     fun getUsersTeams(
         @RequestHeader(Headers.USER_ID) userId: UUID,
     ): ResponseEntity<List<Team>> = ResponseEntity.ok(teamService.getTeams(userId))
