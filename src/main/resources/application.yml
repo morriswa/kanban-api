@@ -1,15 +1,3 @@
-#logging:
-#  level.org.springframework:
-#    web.socket: DEBUG
-#    messaging.simp: DEBUG
-
-kanban-api:
-  endpoint-rules:
-    update-work-item-field:
-      allowed-fields:
-        - description
-        - status
-        - title
 
 spring:
   application:

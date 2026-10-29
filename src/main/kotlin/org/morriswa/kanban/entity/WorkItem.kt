@@ -19,6 +19,8 @@ class WorkItem(
     var boardId: UUID,
     @Column(name = "work_item_id", nullable = false, unique = true, updatable = false)
     var workItemId: Long,
+    @Column(name = "assigned_to")
+    var assignedTo: UUID? = null,
     @Column(nullable = false)
     var status: String = "todo",
     @Column(name = "title", nullable = false)

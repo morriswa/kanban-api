@@ -38,16 +38,3 @@ data class UserProxyConfig(
     val hostname: String,
     val port: String,
 )
-
-@ConfigurationProperties(prefix = "kanban-api")
-data class KanbanApiConfig(
-    val endpointRules: EndpointRulesConfig,
-)
-
-data class EndpointRulesConfig(
-    val updateWorkItemField: AllowedFieldsConfig,
-)
-
-data class AllowedFieldsConfig(
-    val allowedFields: List<String>,
-)

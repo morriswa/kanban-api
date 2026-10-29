@@ -20,7 +20,7 @@ import java.util.UUID
 @Deprecated("Original api, should be deleted after teams integration is complete")
 @RequestMapping("/legacy/user")
 @RestController
-class UserKanbanController(
+class LegacyUserKanbanController(
     private val service: KanbanService,
 ) {
     @PostMapping("/boards")
