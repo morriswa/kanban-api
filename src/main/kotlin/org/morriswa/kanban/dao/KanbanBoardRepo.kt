@@ -11,5 +11,10 @@ interface KanbanBoardRepo : CrudRepository<KanbanBoard, UUID> {
 
     fun getByBoardId(boardId: UUID): KanbanBoard?
 
+    fun getByBoardIdAndTeamId(
+        boardId: UUID,
+        teamId: UUID,
+    ): KanbanBoard?
+
     fun getAllByTeamId(teamId: UUID): List<KanbanBoard>
 }

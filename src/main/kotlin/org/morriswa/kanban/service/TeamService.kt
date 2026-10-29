@@ -3,12 +3,16 @@ package org.morriswa.kanban.service
 import org.morriswa.kanban.dao.KanbanBoardRepo
 import org.morriswa.kanban.dao.TeamRepo
 import org.morriswa.kanban.dao.TeamRosterRepo
+import org.morriswa.kanban.dao.WorkItemRepo
 import org.morriswa.kanban.entity.KanbanBoard
 import org.morriswa.kanban.entity.Team
 import org.morriswa.kanban.entity.TeamRoster
+import org.morriswa.kanban.entity.WorkItem
 import org.morriswa.kanban.exception.BadRequestException
+import org.morriswa.kanban.exception.ForbiddenRequestException
 import org.morriswa.kanban.model.TeamWire
 import org.morriswa.kanban.model.User
+import org.morriswa.kanban.model.WorkItemWire
 import org.morriswa.kanban.proxy.UserProxy
 import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Service
@@ -19,6 +23,7 @@ class TeamService(
     private val teams: TeamRepo,
     private val teamRoster: TeamRosterRepo,
     private val boards: KanbanBoardRepo,
+    private val workItems: WorkItemRepo,
     private val userProxy: UserProxy,
 ) {
     private val log = LoggerFactory.getLogger(javaClass)
@@ -105,5 +110,62 @@ class TeamService(
             throw BadRequestException("User ID $userId does not exist in team $teamId")
         }
         return boards.getAllByTeamId(teamId)
+    }
+
+    fun getBoard(
+        userId: UUID,
+        teamId: UUID,
+        boardId: UUID,
+    ): KanbanBoard? {
+        if (!userInTeam(userId, teamId)) {
+            throw BadRequestException("User ID $userId does not exist in team $teamId")
+        }
+        return boards.getByBoardIdAndTeamId(boardId, teamId)
+    }
+
+    fun getKanbanBoardWorkItems(
+        userId: UUID,
+        teamId: UUID,
+        boardId: UUID,
+    ): List<WorkItem>? {
+        if (!userInTeam(userId, teamId)) {
+            throw BadRequestException("User ID $userId does not exist in team $teamId")
+        }
+        return boards.getByBoardIdAndTeamId(boardId, teamId)?.let { board -> workItems.getAllByBoardId(board.boardId!!) }
+    }
+
+    fun getWorkItem(
+        userId: UUID,
+        teamId: UUID,
+        boardId: UUID,
+        workItemId: Long,
+    ): WorkItem? {
+        if (!userInTeam(userId, teamId)) {
+            throw BadRequestException("User ID $userId does not exist in team $teamId")
+        }
+        return boards.getByBoardIdAndTeamId(boardId, teamId)?.let { board ->
+            workItems.getByBoardIdAndWorkItemId(board.boardId!!, workItemId)
+        }
+    }
+
+    fun createWorkItem(
+        userId: UUID,
+        teamId: UUID,
+        boardId: UUID,
+        request: WorkItemWire,
+    ) {
+        if (!userInTeam(userId, teamId)) {
+            throw ForbiddenRequestException("not your board")
+        }
+        val workItem =
+            WorkItem(
+                workItemId = workItems.nextWorkItemIdForBoard(boardId),
+                boardId = boardId,
+                status = request.status,
+                title = request.title,
+                description = request.description,
+            )
+        log.debug("Creating work item ${workItem.workItemId}")
+        workItems.save(workItem)
     }
 }
