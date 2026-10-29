@@ -1,7 +1,7 @@
 package org.morriswa.kanban.proxy
 
-import org.morriswa.kanban.spring.config.Properties.AwsProxyConfig
-import org.springframework.beans.factory.annotation.Value
+import org.morriswa.kanban.spring.config.AwsProxyConfig
+import org.morriswa.kanban.spring.config.SpringApplicationProps
 import org.springframework.http.HttpMethod
 import org.springframework.http.HttpStatus
 import org.springframework.stereotype.Service
@@ -10,17 +10,16 @@ import org.springframework.web.client.RestClient
 import org.springframework.web.client.RestClientResponseException
 import org.springframework.web.client.body
 import org.springframework.web.multipart.MultipartFile
-import java.util.function.Function
 
 @Service
 class AwsProxy(
     config: AwsProxyConfig,
-    @param:Value($$"${spring.application.name}") private val applicationName: String,
+    val app: SpringApplicationProps,
 ) {
     private val client: RestClient =
         RestClient
             .builder()
-            .baseUrl(String.format("%s://%s:%s", config.protocol, config.hostname, config.port))
+            .baseUrl("${config.protocol}://${config.hostname}:${config.port}")
             .build()
 
     fun getObjectURL(
@@ -30,16 +29,14 @@ class AwsProxy(
         try {
             return client
                 .method(HttpMethod.GET)
-                .uri(
-                    Function { uri ->
-                        uri
-                            .path("/s3")
-                            .queryParam("applicationName", applicationName)
-                            .queryParam("objectKey", key)
-                            .queryParam("seconds", seconds)
-                            .build()
-                    },
-                ).retrieve()
+                .uri { uri ->
+                    uri
+                        .path("/s3")
+                        .queryParam("applicationName", app.name)
+                        .queryParam("objectKey", key)
+                        .queryParam("seconds", seconds)
+                        .build()
+                }.retrieve()
                 .body<String>()
         } catch (ex: RestClientResponseException) {
             if (ex.statusCode == HttpStatus.NOT_FOUND) {
@@ -58,15 +55,13 @@ class AwsProxy(
 
         client
             .post()
-            .uri(
-                Function { uri ->
-                    uri
-                        .path("/s3")
-                        .queryParam("applicationName", applicationName)
-                        .queryParam("objectKey", key)
-                        .build()
-                },
-            ).body(body)
+            .uri { uri ->
+                uri
+                    .path("/s3")
+                    .queryParam("applicationName", app.name)
+                    .queryParam("objectKey", key)
+                    .build()
+            }.body(body)
             .retrieve()
             .toBodilessEntity()
     }
@@ -77,7 +72,7 @@ class AwsProxy(
             .uri { uri ->
                 uri
                     .path("/s3")
-                    .queryParam("applicationName", applicationName)
+                    .queryParam("applicationName", app.name)
                     .queryParam("objectKey", key)
                     .build()
             }.retrieve()

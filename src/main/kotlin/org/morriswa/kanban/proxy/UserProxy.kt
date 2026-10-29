@@ -1,7 +1,7 @@
 package org.morriswa.kanban.proxy
 
 import org.morriswa.kanban.model.User
-import org.morriswa.kanban.spring.config.Properties
+import org.morriswa.kanban.spring.config.UserProxyConfig
 import org.springframework.http.HttpStatus
 import org.springframework.stereotype.Service
 import org.springframework.web.client.RestClient
@@ -11,7 +11,7 @@ import java.util.UUID
 
 @Service
 class UserProxy(
-    config: Properties.UserProxyConfig,
+    config: UserProxyConfig,
 ) {
     private val client: RestClient =
         RestClient

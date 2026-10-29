@@ -27,7 +27,7 @@ class WebSecurityConfig {
      * @return fully configured Cors Object, ready to be injected into Security Filter
      */
     @Bean
-    fun corsConfigurationSource(config: Properties.CorsProps): CorsConfigurationSource {
+    fun corsConfigurationSource(config: CorsProps): CorsConfigurationSource {
         // configuration for Secured Routes
 
         val secureRoutesCors: CorsConfiguration =
@@ -56,7 +56,6 @@ class WebSecurityConfig {
     }
 
     @Bean
-    @Throws(Exception::class)
     fun configure(
         http: HttpSecurity,
         corsConfigurationSource: CorsConfigurationSource?,
