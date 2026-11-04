@@ -17,4 +17,6 @@ interface WorkItemRepo : CrudRepository<WorkItem, UUID> {
         boardId: UUID,
         workItemId: Long,
     ): WorkItem?
+
+    fun deleteAllByBoardId(boardId: UUID)
 }

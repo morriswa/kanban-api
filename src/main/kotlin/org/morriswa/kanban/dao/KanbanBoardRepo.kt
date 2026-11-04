@@ -17,4 +17,9 @@ interface KanbanBoardRepo : CrudRepository<KanbanBoard, UUID> {
     ): KanbanBoard?
 
     fun getAllByTeamId(teamId: UUID): List<KanbanBoard>
+
+    fun deleteByUserIdAndBoardId(
+        userId: UUID,
+        boardId: UUID,
+    )
 }

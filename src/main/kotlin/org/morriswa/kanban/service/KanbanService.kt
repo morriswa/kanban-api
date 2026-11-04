@@ -113,4 +113,16 @@ class KanbanService(
             }
         }
     }
+
+    @Transactional
+    fun deleteBoard(
+        userId: UUID,
+        boardId: UUID,
+    ) {
+        if (!userOwnsBoard(userId, boardId)) {
+            throw ForbiddenRequestException("not your board")
+        }
+        workItems.deleteAllByBoardId(boardId)
+        kanbanBoards.deleteByUserIdAndBoardId(userId, boardId)
+    }
 }
