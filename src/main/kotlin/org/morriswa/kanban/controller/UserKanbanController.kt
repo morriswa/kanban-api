@@ -32,7 +32,7 @@ class UserKanbanController(
     fun updateKanbanBoardField(
         @PathVariable boardId: UUID,
         @PathVariable field: String,
-        @RequestParam userId: UUID,
+        @RequestHeader(Headers.USER_ID) userId: UUID,
         @RequestBody request: GenericMessage,
     ): ResponseEntity<Void> =
         service.updateKanbanBoardField(userId, boardId, field, request.message)?.let {
