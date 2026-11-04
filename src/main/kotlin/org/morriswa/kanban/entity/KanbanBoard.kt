@@ -24,4 +24,6 @@ class KanbanBoard(
     var name: String,
     @Column(name = "date_created", nullable = false, insertable = false)
     var dateCreated: Instant? = null,
+    @Column(name = "work_item_prefix")
+    var workItemPrefix: String? = null,
 )

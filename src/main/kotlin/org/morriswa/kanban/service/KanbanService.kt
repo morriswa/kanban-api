@@ -21,7 +21,7 @@ class KanbanService(
     private val log = LoggerFactory.getLogger(this.javaClass)
 
     companion object {
-        val WORK_ITEM_UPDATABLE_PROPERTIES = listOf("description", "status", "title")
+        val WORK_ITEM_UPDATABLE_PROPERTIES = listOf("description", "status", "title", "workItemPrefix")
     }
 
     fun createKanbanBoard(request: KanbanBoard): KanbanBoard = kanbanBoards.save(request)
