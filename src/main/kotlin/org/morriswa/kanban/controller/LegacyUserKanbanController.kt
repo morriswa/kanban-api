@@ -70,15 +70,6 @@ class LegacyUserKanbanController(
         } ?: ResponseEntity.notFound().build()
     }
 
-    @DeleteMapping("/board/{boardId}")
-    fun deleteBoard(
-        @PathVariable boardId: UUID,
-        @RequestParam userId: UUID,
-    ): ResponseEntity<KanbanBoard> {
-        service.deleteBoard(userId, boardId)
-        return ResponseEntity.noContent().build()
-    }
-
     @PatchMapping("/board/{boardId}/item/{workItemId}/{field}")
     fun updateWorkItemField(
         @PathVariable boardId: UUID,
