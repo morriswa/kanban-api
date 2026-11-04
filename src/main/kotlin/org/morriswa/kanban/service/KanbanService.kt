@@ -21,7 +21,8 @@ class KanbanService(
     private val log = LoggerFactory.getLogger(this.javaClass)
 
     companion object {
-        val WORK_ITEM_UPDATABLE_PROPERTIES = listOf("description", "status", "title", "workItemPrefix")
+        val WORK_ITEM_UPDATABLE_PROPERTIES = listOf("description", "status", "title")
+        val KANBAN_BOARD_UPDATABLE_PROPERTIES = listOf("name", "workItemPrefix")
     }
 
     fun createKanbanBoard(request: KanbanBoard): KanbanBoard = kanbanBoards.save(request)
@@ -124,5 +125,30 @@ class KanbanService(
         }
         workItems.deleteAllByBoardId(boardId)
         kanbanBoards.deleteByUserIdAndBoardId(userId, boardId)
+    }
+
+    @Suppress("UNCHECKED_CAST", "DuplicatedCode")
+    fun updateKanbanBoardField(
+        userId: UUID,
+        boardId: UUID,
+        field: String,
+        message: String,
+    ): KanbanBoard? {
+        if (!KANBAN_BOARD_UPDATABLE_PROPERTIES.contains(field)) {
+            throw ForbiddenRequestException("not updatable field")
+        }
+        if (!userOwnsBoard(userId, boardId)) {
+            throw ForbiddenRequestException("not your board")
+        }
+        return kanbanBoards.getByBoardId(boardId)?.let { kanbanBoard ->
+            val field = kanbanBoard::class.memberProperties.firstOrNull { it.name == field } as? KMutableProperty<WorkItem>
+            if (field?.setter == null) {
+                throw RuntimeException("for some reason we couldnt find or access the field $field")
+            }
+            field.setter.let {
+                it.call(kanbanBoard, message)
+                return kanbanBoards.save(kanbanBoard)
+            }
+        }
     }
 }
