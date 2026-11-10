@@ -47,7 +47,7 @@ class TeamBoardsController(
         @RequestHeader(Headers.USER_ID) userId: UUID,
         @PathVariable teamId: UUID,
         @PathVariable boardId: UUID,
-    ): ResponseEntity<List<WorkItem>> =
+    ): ResponseEntity<Any> =
         teamKanbanService.getKanbanBoardWorkItems(userId, teamId, boardId)?.let { ResponseEntity.ok(it) }
             ?: ResponseEntity.notFound().build()
 
@@ -68,7 +68,7 @@ class TeamBoardsController(
         @PathVariable teamId: UUID,
         @PathVariable boardId: UUID,
         @PathVariable workItemId: Long,
-    ): ResponseEntity<WorkItem> {
+    ): ResponseEntity<Any> {
         return teamKanbanService.getWorkItem(userId, teamId, boardId, workItemId)?.let {
             return ResponseEntity.ok(it)
         } ?: ResponseEntity.notFound().build()
