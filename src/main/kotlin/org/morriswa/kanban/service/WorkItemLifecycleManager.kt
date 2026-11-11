@@ -54,19 +54,12 @@ class WorkItemLifecycleManager(
         return getWorkItem(boardId, workItemId)
     }
 
-    fun getWorkItems(boardId: UUID): List<WorkItemAggSum> {
-        val workItemEventsOnBoard = workItemEvents.getAllByBoardId(boardId)
-        val workItemIdToEvents = mutableMapOf<Int, MutableList<WorkItemEvent>>()
-        for (workItemEvent in workItemEventsOnBoard) {
-            val events = workItemIdToEvents[workItemEvent.workItemId]
-            if (events != null) {
-                events.addLast(workItemEvent)
-            } else {
-                workItemIdToEvents[workItemEvent.workItemId] = mutableListOf(workItemEvent)
-            }
-        }
-        return workItemIdToEvents.mapNotNull { WorkItemAgg(objectMapper, it.value).sum() }
-    }
+    fun getWorkItems(boardId: UUID): List<WorkItemAggSum> =
+        workItemEvents
+            .getAllByBoardId(boardId)
+            .groupBy { it.workItemId }
+            .values
+            .mapNotNull { events -> WorkItemAgg(objectMapper, events).sum() }
 
     fun getWorkItem(
         boardId: UUID,
