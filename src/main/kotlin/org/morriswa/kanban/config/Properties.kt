@@ -1,4 +1,4 @@
-package org.morriswa.kanban.spring.config
+package org.morriswa.kanban.config
 
 import org.springframework.boot.context.properties.ConfigurationProperties
 

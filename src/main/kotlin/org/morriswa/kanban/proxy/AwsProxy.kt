@@ -1,7 +1,7 @@
 package org.morriswa.kanban.proxy
 
-import org.morriswa.kanban.spring.config.AwsProxyConfig
-import org.morriswa.kanban.spring.config.SpringApplicationProps
+import org.morriswa.kanban.config.AwsProxyConfig
+import org.morriswa.kanban.config.SpringApplicationProps
 import org.springframework.http.HttpMethod
 import org.springframework.http.HttpStatus
 import org.springframework.stereotype.Service

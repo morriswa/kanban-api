@@ -1,4 +1,4 @@
-package org.morriswa.kanban.spring.config
+package org.morriswa.kanban.config
 
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
@@ -58,7 +58,7 @@ class WebSecurityConfig {
     @Bean
     fun configure(
         http: HttpSecurity,
-        corsConfigurationSource: CorsConfigurationSource,
+        corsConfigurationSource: CorsConfigurationSource
     ): SecurityFilterChain {
         http // All http requests will...
             // Be rejected unless
