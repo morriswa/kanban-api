@@ -58,7 +58,9 @@ jobs:
       run: ./gradlew ktlintCheck
 
     - name: Test
-      run: ./gradlew test
+      run: |
+        ./gradlew test
+        rm -rf build/libs
 
     - name: Build
       run: |
