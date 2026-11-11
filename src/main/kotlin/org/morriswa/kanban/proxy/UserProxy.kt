@@ -1,7 +1,7 @@
 package org.morriswa.kanban.proxy
 
-import org.morriswa.kanban.model.User
 import org.morriswa.kanban.config.UserProxyConfig
+import org.morriswa.kanban.model.User
 import org.springframework.http.HttpStatus
 import org.springframework.stereotype.Service
 import org.springframework.web.client.RestClient

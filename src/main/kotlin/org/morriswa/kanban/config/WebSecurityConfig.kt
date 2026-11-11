@@ -58,7 +58,7 @@ class WebSecurityConfig {
     @Bean
     fun configure(
         http: HttpSecurity,
-        corsConfigurationSource: CorsConfigurationSource
+        corsConfigurationSource: CorsConfigurationSource,
     ): SecurityFilterChain {
         http // All http requests will...
             // Be rejected unless
