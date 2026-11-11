@@ -48,9 +48,8 @@ class TeamBoardsController(
         @RequestHeader(Headers.USER_ID) userId: UUID,
         @PathVariable teamId: UUID,
         @PathVariable boardId: UUID,
-    ): ResponseEntity<Any> =
-        teamKanbanService.getKanbanBoardWorkItems(userId, teamId, boardId)?.let { ResponseEntity.ok(it) }
-            ?: ResponseEntity.notFound().build()
+    ): ResponseEntity<List<WorkItemAggSum>> =
+        teamKanbanService.getKanbanBoardWorkItems(userId, teamId, boardId).let { ResponseEntity.ok(it) }
 
     @PostMapping("/team/{teamId}/board/{boardId}/items")
     fun createWorkItem(

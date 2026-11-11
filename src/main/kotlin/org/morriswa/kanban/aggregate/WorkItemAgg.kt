@@ -4,10 +4,8 @@ import org.morriswa.kanban.entity.WorkItemEvent
 import org.morriswa.kanban.model.CreateWorkItemPayload
 import org.morriswa.kanban.model.UpdateWorkItemPayload
 import org.morriswa.kanban.model.WorkItemAggSum
-import org.morriswa.kanban.model.WorkItemWire
 import tools.jackson.databind.ObjectMapper
-import kotlin.reflect.KMutableProperty
-import kotlin.reflect.full.memberProperties
+import java.util.UUID
 
 class WorkItemAgg(
     val objectMapper: ObjectMapper,
@@ -46,31 +44,40 @@ class WorkItemAgg(
                 if (workItem == null) throw RuntimeException("this should never happen")
                 if (payload.clearFields.isNotEmpty()) {
                     payload.clearFields.forEach { fieldToClear ->
-                        val field =
-                            workItem::class.memberProperties.firstOrNull {
-                                it.name == fieldToClear
-                            } as? KMutableProperty<WorkItemWire>
-                        if (field?.setter == null) {
-                            throw RuntimeException("for some reason we couldnt find or access the field $field")
-                        }
-                        field.setter.let {
-                            it.call(null)
-                            return workItem
+                        when (fieldToClear) {
+                            "assignedTo" -> {
+                                workItem.assignedTo = null
+                            }
+
+                            "title" -> {
+                                workItem.title = null
+                            }
+
+                            "description" -> {
+                                workItem.description = null
+                            }
                         }
                     }
                     return workItem
                 } else if (payload.field != null) {
-                    val field =
-                        workItem::class.memberProperties.firstOrNull {
-                            it.name == payload.field
-                        } as? KMutableProperty<WorkItemWire>
-                    if (field?.setter == null) {
-                        throw RuntimeException("for some reason we couldnt find or access the field $field")
+                    when (payload.field) {
+                        "status" -> {
+                            workItem.status = payload.value as String
+                        }
+
+                        "assignedTo" -> {
+                            workItem.assignedTo = UUID.fromString(payload.value as String)
+                        }
+
+                        "title" -> {
+                            workItem.title = payload.value as String
+                        }
+
+                        "description" -> {
+                            workItem.description = payload.value as String?
+                        }
                     }
-                    field.setter.let {
-                        it.call(payload.value)
-                        return workItem
-                    }
+                    return workItem
                 } else {
                     throw RuntimeException("we dont know what you want")
                 }

@@ -51,7 +51,7 @@ class WorkItemLifecycleManager(
                 data = objectMapper.valueToTree(request),
             ),
         )
-        return getWorkItem(boardId, newEventId)
+        return getWorkItem(boardId, workItemId)
     }
 
     fun getWorkItems(boardId: UUID): List<WorkItemAggSum> {

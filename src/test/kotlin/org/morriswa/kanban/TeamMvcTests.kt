@@ -83,8 +83,25 @@ class TeamMvcTests : ApplicationTests() {
         assertEquals(boardName, boards[0].name)
     }
 
+    fun postWorkItem(
+        teamId: UUID,
+        boardId: UUID,
+        userId: UUID,
+        workItemTitle: String,
+    ): MockMvcTester.MockMvcRequestBuilder =
+        mvc
+            .post()
+            .uri("/team/$teamId/board/$boardId/items")
+            .header(Headers.USER_ID, userId)
+            .content(
+                objectMapper.writeValueAsString(
+                    mapOf("title" to workItemTitle),
+                ),
+            ).contentType(MediaType.APPLICATION_JSON)
+            .accept(MediaType.APPLICATION_JSON)
+
     @Test
-    fun createWorkItem() {
+    fun createAndUpdateWorkItem() {
         val userId = UUID.randomUUID()
         val teamName = RandomString.make(20)
         val boardName = RandomString.make(20)
@@ -98,21 +115,35 @@ class TeamMvcTests : ApplicationTests() {
         val boards = teamKanbanService.getBoards(userId, teamId)
         val boardId = boards[0].boardId!!
 
-        assertThat(
-            mvc
-                .post()
-                .uri("/team/$teamId/board/$boardId/items")
-                .header(Headers.USER_ID, userId)
-                .content(
-                    objectMapper.writeValueAsString(
-                        mapOf("title" to workItemTitle),
-                    ),
-                ).contentType(MediaType.APPLICATION_JSON)
-                .accept(MediaType.APPLICATION_JSON),
-        ).hasStatus(HttpStatus.OK)
+        assertThat(postWorkItem(teamId, boardId, userId, workItemTitle))
+            .hasStatus(HttpStatus.OK)
             .bodyJson()
             .hasPathSatisfying("$.title") { e -> e.assertThat().isEqualTo(workItemTitle) }
+            .hasPathSatisfying("$.status") { e -> e.assertThat().isEqualTo("todo") }
             .hasPathSatisfying("$.createdBy") { e -> e.assertThat().isEqualTo(userId.toString()) }
             .hasPathSatisfying("$.dateCreated") { e -> e.assertThat().isNotNull() }
+
+        val workItem = teamKanbanService.getKanbanBoardWorkItems(userId, teamId, boardId)[0]
+        val workItemId = workItem.workItemId
+        val assignedTo = UUID.randomUUID()
+
+        assertThat(
+            mvc
+                .patch()
+                .uri(
+                    "/team/$teamId/board/$boardId/item/$workItemId/assignedTo",
+                ).header(Headers.USER_ID, userId)
+                .content(objectMapper.writeValueAsString(mapOf("message" to assignedTo)))
+                .contentType(MediaType.APPLICATION_JSON)
+                .accept(MediaType.APPLICATION_JSON),
+        ).hasStatus(HttpStatus.NO_CONTENT)
+
+        val updatedWorkItem = teamKanbanService.getWorkItem(userId, teamId, boardId, workItemId)
+        assertEquals(assignedTo, updatedWorkItem?.assignedTo)
+        assertEquals(workItemTitle, updatedWorkItem?.title)
+        assertEquals("todo", updatedWorkItem?.status)
+        assertEquals(boardId, updatedWorkItem?.boardId)
+        assertEquals(workItem.dateCreated, updatedWorkItem?.dateCreated)
+        assertEquals(userId, updatedWorkItem?.createdBy)
     }
 }

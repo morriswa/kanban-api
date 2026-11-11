@@ -58,7 +58,7 @@ class TeamKanbanService(
         userId: UUID,
         teamId: UUID,
         boardId: UUID,
-    ): Any? {
+    ): List<WorkItemAggSum> {
         if (!teamService.userInTeam(userId, teamId)) {
             throw BadRequestException("User ID $userId does not exist in team $teamId")
         }
