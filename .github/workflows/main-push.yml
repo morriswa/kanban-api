@@ -45,6 +45,9 @@ jobs:
     - name: Ktlint
       run: ./gradlew ktlintCheck
 
+    - name: Test
+      run: ./gradlew test
+
     - name: Build
       run: |
         export APP_VERSION=$(gradle properties -q | awk '/^version:/ {print $2}')
