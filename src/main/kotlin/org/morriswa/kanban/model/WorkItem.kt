@@ -1,7 +1,5 @@
 package org.morriswa.kanban.model
 
-import tools.jackson.databind.annotation.JsonDeserialize
-import tools.jackson.databind.annotation.JsonSerialize
 import java.time.Instant
 import java.util.UUID
 
