@@ -12,7 +12,7 @@ class WorkItemAgg(
     val workItemEvents: List<WorkItemEvent>,
 ) {
     fun sum(): WorkItemAggSum? {
-        val events = workItemEvents
+        val events = workItemEvents.sortedBy { it.dateCommitted }
 
         if (events.isEmpty()) {
             return null

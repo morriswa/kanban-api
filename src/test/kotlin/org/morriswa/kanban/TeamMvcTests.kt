@@ -13,7 +13,7 @@ import org.springframework.http.MediaType
 import org.springframework.test.web.servlet.assertj.MockMvcTester
 import java.util.UUID
 
-class TeamMvcTests : ApplicationTests() {
+class TeamMvcTests : TestBed() {
     @Autowired
     private lateinit var mvc: MockMvcTester
 
