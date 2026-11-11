@@ -23,13 +23,14 @@ class TeamKanbanService(
         userId: UUID,
         teamId: UUID,
         request: KanbanBoard,
-    ) {
+    ): KanbanBoard? {
         if (!teamService.userInTeam(userId, teamId)) {
             throw BadRequestException("User ID $userId does not exist in team $teamId")
         }
         val newTeamBoard = KanbanBoard(teamId = teamId, name = request.name)
-        boards.save(newTeamBoard)
+        val saved = boards.save(newTeamBoard)
         log.info("Board created for team $teamId by user $userId")
+        return saved
     }
 
     fun getBoards(
@@ -78,7 +79,7 @@ class TeamKanbanService(
                 board.boardId!!,
                 CreateWorkItemPayload(
                     assignedTo = request.assignedTo,
-                    status = request.status,
+                    status = request.status ?: "todo",
                     title = request.title,
                     description = request.description,
                     createdBy = userId,

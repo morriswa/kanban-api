@@ -1,21 +1,25 @@
 package org.morriswa.kanban.entity
 
+import jakarta.annotation.Generated
 import jakarta.persistence.Column
 import jakarta.persistence.Entity
+import jakarta.persistence.GeneratedValue
+import jakarta.persistence.GenerationType
 import jakarta.persistence.Id
 import jakarta.persistence.IdClass
 import jakarta.persistence.Table
 import org.hibernate.annotations.JdbcTypeCode
+import org.hibernate.generator.EventType
 import org.hibernate.type.SqlTypes
-import org.morriswa.kanban.model.EventPayload
+import tools.jackson.databind.JsonNode
 import java.io.Serializable
 import java.time.Instant
 import java.util.UUID
 
 data class WorkItemEventId(
-    val boardId: UUID,
-    val workItemId: Int,
-    val eventId: Int,
+    val boardId: UUID? = null,
+    val workItemId: Int? = null,
+    val eventId: Int? = null,
 ) : Serializable
 
 @Entity
@@ -33,9 +37,10 @@ class WorkItemEvent(
     var eventId: Int,
     @Column(name = "event_type", nullable = false, updatable = false)
     var eventType: String,
+    @org.hibernate.annotations.Generated(event = [EventType.INSERT])
     @Column(name = "date_committed", nullable = false, updatable = false, insertable = false)
     var dateCommitted: Instant? = null,
     @JdbcTypeCode(SqlTypes.JSON)
     @Column(nullable = false, updatable = false)
-    var data: EventPayload,
+    var data: JsonNode,
 )

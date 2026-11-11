@@ -5,10 +5,12 @@ import org.morriswa.kanban.model.CreateWorkItemPayload
 import org.morriswa.kanban.model.UpdateWorkItemPayload
 import org.morriswa.kanban.model.WorkItemAggSum
 import org.morriswa.kanban.model.WorkItemWire
+import tools.jackson.databind.ObjectMapper
 import kotlin.reflect.KMutableProperty
 import kotlin.reflect.full.memberProperties
 
 class WorkItemAgg(
+    val objectMapper: ObjectMapper,
     val workItemEvents: List<WorkItemEvent>,
 ) {
     fun sum(): WorkItemAggSum? {
@@ -27,7 +29,7 @@ class WorkItemAgg(
     ): WorkItemAggSum =
         when (event.eventType) {
             "TICKET_CREATED" -> {
-                val payload = event.data as CreateWorkItemPayload
+                val payload: CreateWorkItemPayload = objectMapper.treeToValue(event.data, CreateWorkItemPayload::class.java)
                 WorkItemAggSum(
                     boardId = event.boardId,
                     workItemId = event.workItemId,
@@ -35,11 +37,12 @@ class WorkItemAgg(
                     title = payload.title,
                     description = payload.description,
                     dateCreated = event.dateCommitted,
+                    createdBy = payload.createdBy,
                 )
             }
 
             "TICKET_UPDATED" -> {
-                val payload = event.data as UpdateWorkItemPayload
+                val payload: UpdateWorkItemPayload = objectMapper.treeToValue(event.data, UpdateWorkItemPayload::class.java)
                 if (workItem == null) throw RuntimeException("this should never happen")
                 if (payload.clearFields.isNotEmpty()) {
                     payload.clearFields.forEach { fieldToClear ->

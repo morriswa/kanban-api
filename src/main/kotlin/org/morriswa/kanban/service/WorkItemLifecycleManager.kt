@@ -8,11 +8,13 @@ import org.morriswa.kanban.model.CreateWorkItemPayload
 import org.morriswa.kanban.model.UpdateWorkItemPayload
 import org.morriswa.kanban.model.WorkItemAggSum
 import org.springframework.stereotype.Service
+import tools.jackson.databind.ObjectMapper
 import java.util.UUID
 
 @Service
 class WorkItemLifecycleManager(
     private val workItemEvents: WorkItemEventRepo,
+    private val objectMapper: ObjectMapper,
 ) {
     @Transactional
     fun createItem(
@@ -26,7 +28,7 @@ class WorkItemLifecycleManager(
                 workItemId = newWorkItemId,
                 eventId = 1,
                 eventType = "TICKET_CREATED",
-                data = request,
+                data = objectMapper.valueToTree(request),
             ),
         )
         return getWorkItem(boardId, newWorkItemId)
@@ -46,7 +48,7 @@ class WorkItemLifecycleManager(
                 workItemId = workItemId,
                 eventId = newEventId,
                 eventType = "TICKET_UPDATED",
-                data = request,
+                data = objectMapper.valueToTree(request),
             ),
         )
         return getWorkItem(boardId, newEventId)
@@ -63,7 +65,7 @@ class WorkItemLifecycleManager(
                 workItemIdToEvents[workItemEvent.workItemId] = mutableListOf(workItemEvent)
             }
         }
-        return workItemIdToEvents.mapNotNull { WorkItemAgg(it.value).sum() }
+        return workItemIdToEvents.mapNotNull { WorkItemAgg(objectMapper, it.value).sum() }
     }
 
     fun getWorkItem(
@@ -74,6 +76,6 @@ class WorkItemLifecycleManager(
         if (workItemEvents.isEmpty()) {
             return null
         }
-        return WorkItemAgg(workItemEvents).sum() ?: throw RuntimeException("bad work item id $workItemId board $boardId")
+        return WorkItemAgg(objectMapper, workItemEvents).sum() ?: throw RuntimeException("bad work item id $workItemId board $boardId")
     }
 }

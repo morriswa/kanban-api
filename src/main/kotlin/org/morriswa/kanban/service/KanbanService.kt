@@ -43,14 +43,14 @@ class KanbanService(
         userId: UUID,
         request: WorkItemWire,
     ): WorkItem {
-        if (!userOwnsBoard(userId, request.boardId)) {
+        if (!userOwnsBoard(userId, request.boardId!!)) {
             throw ForbiddenRequestException("not your board")
         }
         val workItem =
             WorkItem(
                 workItemId = workItems.nextWorkItemIdForBoard(request.boardId),
                 boardId = request.boardId,
-                status = request.status,
+                status = request.status!!,
                 title = request.title,
                 description = request.description,
             )

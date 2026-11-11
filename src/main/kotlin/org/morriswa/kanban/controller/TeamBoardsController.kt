@@ -2,6 +2,7 @@ package org.morriswa.kanban.controller
 
 import org.morriswa.kanban.entity.KanbanBoard
 import org.morriswa.kanban.model.GenericMessage
+import org.morriswa.kanban.model.WorkItemAggSum
 import org.morriswa.kanban.model.WorkItemWire
 import org.morriswa.kanban.service.TeamKanbanService
 import org.springframework.http.ResponseEntity
@@ -29,8 +30,9 @@ class TeamBoardsController(
         @RequestHeader(Headers.USER_ID) userId: UUID,
         @PathVariable teamId: UUID,
         @RequestBody request: KanbanBoard,
-    ) {
+    ): ResponseEntity<Void> {
         teamKanbanService.createBoard(userId, teamId, request)
+        return ResponseEntity.noContent().build()
     }
 
     @GetMapping("/team/{teamId}/board/{boardId}")
@@ -56,10 +58,9 @@ class TeamBoardsController(
         @PathVariable teamId: UUID,
         @PathVariable boardId: UUID,
         @RequestBody request: WorkItemWire,
-    ): ResponseEntity<Void> {
-        teamKanbanService.createWorkItem(userId, teamId, boardId, request)
-        return ResponseEntity.noContent().build()
-    }
+    ): ResponseEntity<WorkItemAggSum> =
+        teamKanbanService.createWorkItem(userId, teamId, boardId, request)?.let { ResponseEntity.ok(it) }
+            ?: ResponseEntity.noContent().build()
 
     @GetMapping("/team/{teamId}/board/{boardId}/item/{workItemId}")
     fun getWorkItem(
