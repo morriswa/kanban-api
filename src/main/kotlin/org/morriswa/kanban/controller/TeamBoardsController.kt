@@ -1,7 +1,6 @@
 package org.morriswa.kanban.controller
 
 import org.morriswa.kanban.entity.KanbanBoard
-import org.morriswa.kanban.entity.WorkItem
 import org.morriswa.kanban.model.GenericMessage
 import org.morriswa.kanban.model.WorkItemWire
 import org.morriswa.kanban.service.TeamKanbanService
@@ -67,7 +66,7 @@ class TeamBoardsController(
         @RequestHeader(Headers.USER_ID) userId: UUID,
         @PathVariable teamId: UUID,
         @PathVariable boardId: UUID,
-        @PathVariable workItemId: Long,
+        @PathVariable workItemId: Int,
     ): ResponseEntity<Any> {
         return teamKanbanService.getWorkItem(userId, teamId, boardId, workItemId)?.let {
             return ResponseEntity.ok(it)
@@ -79,7 +78,7 @@ class TeamBoardsController(
         @RequestHeader(Headers.USER_ID) userId: UUID,
         @PathVariable teamId: UUID,
         @PathVariable boardId: UUID,
-        @PathVariable workItemId: Long,
+        @PathVariable workItemId: Int,
         @PathVariable field: String,
         @RequestBody request: GenericMessage,
     ): ResponseEntity<Void> =
