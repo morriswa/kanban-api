@@ -15,7 +15,7 @@ import kotlin.reflect.KMutableProperty
 import kotlin.reflect.full.memberProperties
 
 @Service
-class KanbanService(
+class UserKanbanService(
     private val kanbanBoards: KanbanBoardRepo,
     private val workItemCommandHandler: WorkItemCommandHandler,
     private val workItemQuery: WorkItemQuery,

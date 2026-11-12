@@ -4,7 +4,7 @@ import org.morriswa.kanban.entity.KanbanBoard
 import org.morriswa.kanban.model.CreateWorkItemRequest
 import org.morriswa.kanban.model.GenericMessage
 import org.morriswa.kanban.model.WorkItem
-import org.morriswa.kanban.service.KanbanService
+import org.morriswa.kanban.service.UserKanbanService
 import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.DeleteMapping
 import org.springframework.web.bind.annotation.GetMapping
@@ -20,7 +20,7 @@ import java.util.UUID
 @RequestMapping("/user")
 @RestController
 class UserKanbanController(
-    private val service: KanbanService,
+    private val service: UserKanbanService,
 ) {
     @PostMapping("/boards")
     fun createKanbanBoard(

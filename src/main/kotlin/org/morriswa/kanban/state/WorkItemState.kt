@@ -11,84 +11,80 @@ import java.util.UUID
 class WorkItemState(
     val objectMapper: ObjectMapper,
     override val events: List<DomainEvent>,
+    override var entityState: WorkItem? = null,
 ) : EntityState<WorkItem> {
-    override fun applyEvent(
-        entity: WorkItem?,
-        event: DomainEvent,
-    ): WorkItem =
+    override fun applyEvent(event: DomainEvent) {
         when (event.eventType) {
             "TICKET_CREATED" -> {
                 handleTicketCreatedEvent(event)
             }
 
             "TICKET_UPDATED" -> {
-                handleTicketUpdatedEvent(entity, event)
+                handleTicketUpdatedEvent(event)
             }
 
             else -> {
                 throw IllegalArgumentException(event.eventType)
             }
         }
-
-    fun handleTicketCreatedEvent(event: DomainEvent): WorkItem {
-        val payload: CreateWorkItemEvent = objectMapper.treeToValue(event.data, CreateWorkItemEvent::class.java)
-        return WorkItem(
-            boardId = payload.boardId,
-            workItemId = payload.workItemId,
-            status = payload.status,
-            title = payload.title,
-            description = payload.description,
-            dateCreated = event.dateCommitted!!,
-            createdBy = payload.createdBy,
-            lastUpdated = event.dateCommitted!!,
-        )
     }
 
-    fun handleTicketUpdatedEvent(
-        entity: WorkItem?,
-        event: DomainEvent,
-    ): WorkItem {
+    fun handleTicketCreatedEvent(event: DomainEvent) {
+        val payload: CreateWorkItemEvent = objectMapper.treeToValue(event.data, CreateWorkItemEvent::class.java)
+        entityState =
+            WorkItem(
+                boardId = payload.boardId,
+                workItemId = payload.workItemId,
+                status = payload.status,
+                title = payload.title,
+                description = payload.description,
+                dateCreated = event.dateCommitted!!,
+                createdBy = payload.createdBy,
+                lastUpdated = event.dateCommitted!!,
+            )
+    }
+
+    fun handleTicketUpdatedEvent(event: DomainEvent) {
         val payload: UpdateWorkItemEvent = objectMapper.treeToValue(event.data, UpdateWorkItemEvent::class.java)
-        if (entity == null) throw RuntimeException("this should never happen")
-        entity.lastUpdated = event.dateCommitted!!
-        if (payload.clearFields.isNotEmpty()) {
-            payload.clearFields.forEach { fieldToClear ->
-                when (fieldToClear) {
+        entityState?.let { entity ->
+            entity.lastUpdated = event.dateCommitted!!
+            if (payload.clearFields.isNotEmpty()) {
+                payload.clearFields.forEach { fieldToClear ->
+                    when (fieldToClear) {
+                        "assignedTo" -> {
+                            entity.assignedTo = null
+                        }
+
+                        "title" -> {
+                            entity.title = null
+                        }
+
+                        "description" -> {
+                            entity.description = null
+                        }
+                    }
+                }
+            } else if (payload.field != null) {
+                when (payload.field) {
+                    "status" -> {
+                        entity.status = payload.value as String
+                    }
+
                     "assignedTo" -> {
-                        entity.assignedTo = null
+                        entity.assignedTo = UUID.fromString(payload.value as String)
                     }
 
                     "title" -> {
-                        entity.title = null
+                        entity.title = payload.value as String
                     }
 
                     "description" -> {
-                        entity.description = null
+                        entity.description = payload.value as String?
                     }
                 }
+            } else {
+                throw RuntimeException("we dont know what you want")
             }
-            return entity
-        } else if (payload.field != null) {
-            when (payload.field) {
-                "status" -> {
-                    entity.status = payload.value as String
-                }
-
-                "assignedTo" -> {
-                    entity.assignedTo = UUID.fromString(payload.value as String)
-                }
-
-                "title" -> {
-                    entity.title = payload.value as String
-                }
-
-                "description" -> {
-                    entity.description = payload.value as String?
-                }
-            }
-            return entity
-        } else {
-            throw RuntimeException("we dont know what you want")
         }
     }
 }

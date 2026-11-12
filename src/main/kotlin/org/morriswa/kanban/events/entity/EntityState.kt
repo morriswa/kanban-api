@@ -2,17 +2,14 @@ package org.morriswa.kanban.events.entity
 
 interface EntityState<T> {
     val events: List<DomainEvent>
+    var entityState: T?
 
-    fun applyEvent(
-        entity: T?,
-        event: DomainEvent,
-    ): T
+    fun applyEvent(event: DomainEvent)
 
     fun current(): T {
-        var entity: T? = null
         for (eventInOrder in events) {
-            entity = applyEvent(entity, eventInOrder)
+            applyEvent(eventInOrder)
         }
-        return entity ?: throw RuntimeException("failed to build entity")
+        return entityState ?: throw RuntimeException("failed to build entity")
     }
 }
