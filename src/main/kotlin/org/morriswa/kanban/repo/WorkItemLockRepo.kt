@@ -10,7 +10,7 @@ import java.util.UUID
 
 @Repository
 interface WorkItemLockRepo : CrudRepository<WorkItemStateMap, UUID> {
-    @Lock(LockModeType.OPTIMISTIC)
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select stateId from WorkItemStateMap where boardId = :boardId and workItemId = :workItemId")
     fun lock(
         boardId: UUID,
