@@ -1,5 +1,6 @@
 package org.morriswa.kanban.commandhandler
 
+import jakarta.transaction.Transactional
 import org.morriswa.kanban.entity.WorkItemStateMap
 import org.morriswa.kanban.events.service.EventDelivery
 import org.morriswa.kanban.events.service.EventLookupService
@@ -8,7 +9,7 @@ import org.morriswa.kanban.model.CreateWorkItemEvent
 import org.morriswa.kanban.model.UpdateWorkItemCommand
 import org.morriswa.kanban.model.UpdateWorkItemEvent
 import org.morriswa.kanban.model.toView
-import org.morriswa.kanban.repo.WorkItemStateMapRepo
+import org.morriswa.kanban.repo.WorkItemLockRepo
 import org.morriswa.kanban.repo.WorkItemViewRepo
 import org.morriswa.kanban.service.WorkItemIdService
 import org.morriswa.kanban.state.WorkItemState
@@ -20,7 +21,7 @@ import java.util.UUID
 @Service
 class WorkItemCommandHandler(
     private val workItemViews: WorkItemViewRepo,
-    private val workItemStateMap: WorkItemStateMapRepo,
+    private val workItemStateMap: WorkItemLockRepo,
     private val eventStream: EventDelivery,
     private val eventLookup: EventLookupService,
     private val workItemIds: WorkItemIdService,
@@ -28,10 +29,11 @@ class WorkItemCommandHandler(
 ) {
     private val log = LoggerFactory.getLogger(javaClass)
 
+    @Transactional
     fun createItem(command: CreateWorkItemCommand) {
         log.debug("Received CreateWorkItemCommand on board: {}", command.boardId)
-
         val workItemId = workItemIds.next(command.boardId)
+        val stateId = lockWorkItem(command.boardId, workItemId)
         val createWorkItemEvent =
             CreateWorkItemEvent(
                 boardId = command.boardId,
@@ -45,7 +47,7 @@ class WorkItemCommandHandler(
         eventStream.deliver(
             "WorkItem",
             "TICKET_CREATED",
-            stateId(command.boardId, workItemId),
+            stateId,
             createWorkItemEvent,
         )
 
@@ -57,7 +59,9 @@ class WorkItemCommandHandler(
         log.info("Hydrated WorkItemView for workItem: {} on board: {}", workItemId, command.boardId)
     }
 
+    @Transactional
     fun updateItem(request: UpdateWorkItemCommand) {
+        val stateId = lockWorkItem(request.boardId, request.workItemId)
         // TODO command validation
         val event =
             UpdateWorkItemEvent(
@@ -68,8 +72,7 @@ class WorkItemCommandHandler(
         eventStream.deliver(
             eventDomain = "WorkItem",
             eventType = "TICKET_UPDATED",
-            stateId =
-                stateId(request.boardId, request.workItemId),
+            stateId = stateId,
             event = event,
         )
 
@@ -81,20 +84,22 @@ class WorkItemCommandHandler(
         log.info("Hydrated WorkItemView for workItem: {} on board: {}", request.workItemId, request.boardId)
     }
 
-    fun stateId(
+    fun lockWorkItem(
         boardId: UUID,
         workItemId: Int,
     ): UUID =
-        workItemStateMap.getByBoardIdAndWorkItemId(boardId, workItemId)?.stateId
-            ?: workItemStateMap.save(WorkItemStateMap(boardId = boardId, workItemId = workItemId)).stateId
-            ?: throw RuntimeException("Failed to create state")
+        workItemStateMap.lock(boardId, workItemId)
+            ?: run {
+                workItemStateMap.save(WorkItemStateMap(boardId = boardId, workItemId = workItemId))
+                return workItemStateMap.lock(boardId, workItemId) ?: throw RuntimeException("Failed to create state")
+            }
 
     fun getWorkItemFromSource(
         boardId: UUID,
         workItemId: Int,
     ): WorkItemState? {
         val workItemEvents =
-            eventLookup.getEventLedger("WorkItem", stateId(boardId, workItemId))
+            eventLookup.getEventLedger("WorkItem", lockWorkItem(boardId, workItemId))
         if (workItemEvents.isEmpty()) {
             return null
         }

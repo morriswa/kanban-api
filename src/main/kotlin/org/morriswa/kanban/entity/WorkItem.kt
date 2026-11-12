@@ -5,6 +5,7 @@ import jakarta.persistence.Entity
 import jakarta.persistence.Id
 import jakarta.persistence.IdClass
 import jakarta.persistence.Table
+import jakarta.persistence.Version
 import org.hibernate.annotations.Generated
 import org.hibernate.generator.EventType
 import java.io.Serializable
@@ -63,4 +64,6 @@ class WorkItemStateMap(
     var boardId: UUID,
     @Column(name = "work_item_id", nullable = false, updatable = false)
     var workItemId: Int,
+    @Version
+    var version: Int? = null,
 )
