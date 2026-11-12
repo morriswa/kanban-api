@@ -1,9 +1,9 @@
 package org.morriswa.kanban.controller
 
 import org.morriswa.kanban.entity.KanbanBoard
+import org.morriswa.kanban.model.CreateWorkItemRequest
 import org.morriswa.kanban.model.GenericMessage
 import org.morriswa.kanban.model.WorkItem
-import org.morriswa.kanban.model.WorkItemWire
 import org.morriswa.kanban.service.TeamKanbanService
 import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.GetMapping
@@ -55,7 +55,7 @@ class TeamBoardsController(
         @RequestHeader(Headers.USER_ID) userId: UUID,
         @PathVariable teamId: UUID,
         @PathVariable boardId: UUID,
-        @RequestBody request: WorkItemWire,
+        @RequestBody request: CreateWorkItemRequest,
     ): ResponseEntity<Void> {
         teamKanbanService.createWorkItem(userId, teamId, boardId, request)
         return ResponseEntity.noContent().build()

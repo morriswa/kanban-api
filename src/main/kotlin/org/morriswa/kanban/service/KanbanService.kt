@@ -4,9 +4,9 @@ import org.morriswa.kanban.commandhandler.WorkItemCommandHandler
 import org.morriswa.kanban.entity.KanbanBoard
 import org.morriswa.kanban.exception.ForbiddenRequestException
 import org.morriswa.kanban.model.CreateWorkItemCommand
+import org.morriswa.kanban.model.CreateWorkItemRequest
 import org.morriswa.kanban.model.UpdateWorkItemCommand
 import org.morriswa.kanban.model.WorkItem
-import org.morriswa.kanban.model.WorkItemWire
 import org.morriswa.kanban.repo.KanbanBoardRepo
 import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Service
@@ -43,9 +43,9 @@ class KanbanService(
     fun createWorkItem(
         userId: UUID,
         boardId: UUID,
-        request: WorkItemWire,
+        request: CreateWorkItemRequest,
     ) {
-        if (!userOwnsBoard(userId, request.boardId!!)) {
+        if (!userOwnsBoard(userId, boardId)) {
             throw ForbiddenRequestException("not your board")
         }
         workItemCommandHandler.createItem(

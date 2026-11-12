@@ -5,6 +5,13 @@ import org.morriswa.kanban.events.model.Event
 import java.time.Instant
 import java.util.UUID
 
+data class CreateWorkItemRequest(
+    var assignedTo: UUID?,
+    var status: String?,
+    var title: String?,
+    var description: String?,
+)
+
 data class CreateWorkItemCommand(
     var assignedTo: UUID? = null,
     var status: String = "todo",
@@ -37,16 +44,6 @@ data class UpdateWorkItemEvent(
     var field: String? = null,
     var value: Any? = null,
 ) : Event
-
-data class WorkItemWire(
-    val id: UUID? = null,
-    val boardId: UUID? = null,
-    val workItemId: String? = null,
-    val status: String? = "todo",
-    val title: String,
-    val description: String? = null,
-    val assignedTo: UUID? = null,
-)
 
 data class WorkItem(
     val boardId: UUID,

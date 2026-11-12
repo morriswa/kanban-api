@@ -4,9 +4,9 @@ import org.morriswa.kanban.commandhandler.WorkItemCommandHandler
 import org.morriswa.kanban.entity.KanbanBoard
 import org.morriswa.kanban.exception.BadRequestException
 import org.morriswa.kanban.model.CreateWorkItemCommand
+import org.morriswa.kanban.model.CreateWorkItemRequest
 import org.morriswa.kanban.model.UpdateWorkItemCommand
 import org.morriswa.kanban.model.WorkItem
-import org.morriswa.kanban.model.WorkItemWire
 import org.morriswa.kanban.repo.KanbanBoardRepo
 import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Service
@@ -71,7 +71,7 @@ class TeamKanbanService(
         userId: UUID,
         teamId: UUID,
         boardId: UUID,
-        request: WorkItemWire,
+        request: CreateWorkItemRequest,
     ) {
         if (!teamService.userInTeam(userId, teamId)) {
             throw BadRequestException("User ID $userId does not exist in team $teamId")
@@ -84,7 +84,7 @@ class TeamKanbanService(
                     title = request.title,
                     description = request.description,
                     createdBy = userId,
-                    boardId = boardId,
+                    boardId = board.boardId!!,
                 ),
             )
         } ?: throw BadRequestException("didnt find the requested team board $boardId and team $teamId")

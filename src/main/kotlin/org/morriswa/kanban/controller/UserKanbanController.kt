@@ -1,9 +1,9 @@
 package org.morriswa.kanban.controller
 
 import org.morriswa.kanban.entity.KanbanBoard
+import org.morriswa.kanban.model.CreateWorkItemRequest
 import org.morriswa.kanban.model.GenericMessage
 import org.morriswa.kanban.model.WorkItem
-import org.morriswa.kanban.model.WorkItemWire
 import org.morriswa.kanban.service.KanbanService
 import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.DeleteMapping
@@ -73,7 +73,7 @@ class UserKanbanController(
     fun createWorkItem(
         @PathVariable boardId: UUID,
         @RequestHeader(Headers.USER_ID) userId: UUID,
-        @RequestBody request: WorkItemWire,
+        @RequestBody request: CreateWorkItemRequest,
     ): ResponseEntity<Void> {
         service.createWorkItem(userId, boardId, request)
         return ResponseEntity.noContent().build()
