@@ -5,12 +5,15 @@ import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 import org.morriswa.kanban.controller.Headers
+import org.morriswa.kanban.repo.WorkItemStateMapRepo
+import org.morriswa.kanban.repo.WorkItemViewRepo
 import org.morriswa.kanban.service.TeamKanbanService
 import org.morriswa.kanban.service.TeamService
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.http.HttpStatus
 import org.springframework.http.MediaType
 import org.springframework.test.web.servlet.assertj.MockMvcTester
+import java.time.Duration
 import java.util.UUID
 
 class TeamMvcTests : TestBed() {
@@ -22,6 +25,12 @@ class TeamMvcTests : TestBed() {
 
     @Autowired
     private lateinit var teamKanbanService: TeamKanbanService
+
+    @Autowired
+    private lateinit var workItemView: WorkItemViewRepo
+
+    @Autowired
+    private lateinit var workItemStateMap: WorkItemStateMapRepo
 
     private fun mvcPostTeams(
         userId: UUID,
@@ -118,7 +127,14 @@ class TeamMvcTests : TestBed() {
         assertThat(postWorkItem(teamId, boardId, userId, workItemTitle))
             .hasStatus(HttpStatus.NO_CONTENT)
 
-        val workItem = teamKanbanService.getKanbanBoardWorkItems(userId, teamId, boardId)[0]
+        wait(
+            { workItemView.getAllByBoardId(boardId) },
+            { it.size == 1 },
+            5,
+            Duration.ofSeconds(3),
+        )
+        val workItem =
+            teamKanbanService.getKanbanBoardWorkItems(userId, teamId, boardId)[0]
         val workItemId = workItem.workItemId
         val assignedTo = UUID.randomUUID()
 
@@ -133,6 +149,12 @@ class TeamMvcTests : TestBed() {
                 .accept(MediaType.APPLICATION_JSON),
         ).hasStatus(HttpStatus.NO_CONTENT)
 
+        wait(
+            { workItemView.getByBoardIdAndWorkItemId(boardId, workItemId) },
+            { it?.assignedTo != null },
+            5,
+            Duration.ofSeconds(3),
+        )
         val updatedWorkItem = teamKanbanService.getWorkItem(userId, teamId, boardId, workItemId)
         assertEquals(assignedTo, updatedWorkItem?.assignedTo)
         assertEquals(workItemTitle, updatedWorkItem?.title)

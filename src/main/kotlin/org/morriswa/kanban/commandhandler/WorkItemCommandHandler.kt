@@ -1,5 +1,10 @@
 package org.morriswa.kanban.commandhandler
 
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import org.morriswa.kanban.entity.WorkItemStateMap
 import org.morriswa.kanban.events.service.EventDelivery
 import org.morriswa.kanban.events.service.EventLookupService
@@ -27,6 +32,7 @@ class WorkItemCommandHandler(
     private val objectMapper: ObjectMapper,
 ) {
     private val log = LoggerFactory.getLogger(javaClass)
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     fun createItem(command: CreateWorkItemCommand) {
         log.debug("Received CreateWorkItemCommand on board: {}", command.boardId)
@@ -49,12 +55,16 @@ class WorkItemCommandHandler(
             createWorkItemEvent,
         )
 
-        log.debug("Begin WorkItemView hydration for workItem: {} on board: {}", workItemId, command.boardId)
-        getWorkItemFromSource(command.boardId, workItemId)?.let {
-            val view = it.current().toView()
-            workItemViews.save(view)
+        scope.launch {
+            log.debug("Begin WorkItemView hydration for workItem: {} on board: {}", workItemId, command.boardId)
+            getWorkItemFromSource(command.boardId, workItemId)?.let {
+                val view = it.current().toView()
+                withContext(Dispatchers.IO) {
+                    workItemViews.save(view)
+                }
+            }
+            log.debug("Hydrated WorkItemView for workItem: {} on board: {}", workItemId, command.boardId)
         }
-        log.debug("Hydrated WorkItemView for workItem: {} on board: {}", workItemId, command.boardId)
     }
 
     fun updateItem(request: UpdateWorkItemCommand) {
@@ -73,12 +83,16 @@ class WorkItemCommandHandler(
             event = event,
         )
 
-        log.debug("Begin WorkItemView hydration for workItem: {} on board: {}", request.workItemId, request.boardId)
-        getWorkItemsFromSource(request.boardId).forEach { source ->
-            val view = source.current().toView()
-            workItemViews.save(view)
+        scope.launch {
+            log.debug("Begin WorkItemView hydration for workItem: {} on board: {}", request.workItemId, request.boardId)
+            getWorkItemsFromSource(request.boardId).forEach { source ->
+                val view = source.current().toView()
+                withContext(Dispatchers.IO) {
+                    workItemViews.save(view)
+                }
+            }
+            log.debug("Hydrated WorkItemView for workItem: {} on board: {}", request.workItemId, request.boardId)
         }
-        log.debug("Hydrated WorkItemView for workItem: {} on board: {}", request.workItemId, request.boardId)
     }
 
     fun stateId(
