@@ -1,6 +1,7 @@
 package org.morriswa.kanban.model
 
 import org.morriswa.kanban.entity.WorkItemView
+import org.morriswa.kanban.events.model.Event
 import java.time.Instant
 import java.util.UUID
 
@@ -10,13 +11,30 @@ data class CreateWorkItemCommand(
     var title: String? = null,
     var description: String? = null,
     var createdBy: UUID,
+    val boardId: UUID,
 )
+
+data class CreateWorkItemEvent(
+    val workItemId: Int,
+    val boardId: UUID,
+    var assignedTo: UUID? = null,
+    var status: String = "todo",
+    var title: String? = null,
+    var description: String? = null,
+    var createdBy: UUID,
+) : Event
 
 data class UpdateWorkItemCommand(
     var clearFields: List<String> = listOf(),
     var field: String? = null,
     var value: Any? = null,
 )
+
+data class UpdateWorkItemEvent(
+    var clearFields: List<String> = listOf(),
+    var field: String? = null,
+    var value: Any? = null,
+) : Event
 
 data class WorkItemWire(
     val id: UUID? = null,

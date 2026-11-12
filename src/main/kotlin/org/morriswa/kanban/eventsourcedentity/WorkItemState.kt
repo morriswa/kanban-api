@@ -1,19 +1,19 @@
 package org.morriswa.kanban.eventsourcedentity
 
-import org.morriswa.kanban.entity.WorkItemEvent
-import org.morriswa.kanban.model.CreateWorkItemCommand
+import org.morriswa.kanban.events.entity.DomainEvent
+import org.morriswa.kanban.model.CreateWorkItemEvent
 import org.morriswa.kanban.model.UpdateWorkItemCommand
 import org.morriswa.kanban.model.WorkItem
 import tools.jackson.databind.ObjectMapper
 import java.util.UUID
 
-class WorkItemEventSourcedEntity(
+class WorkItemState(
     val objectMapper: ObjectMapper,
-    override val events: List<WorkItemEvent>,
-) : EventSourcedEntity<WorkItem, WorkItemEvent> {
+    override val events: List<DomainEvent>,
+) : EventSourcedEntityState<WorkItem, DomainEvent> {
     override fun applyEvent(
         entity: WorkItem?,
-        event: WorkItemEvent,
+        event: DomainEvent,
     ): WorkItem =
         when (event.eventType) {
             "TICKET_CREATED" -> {
@@ -29,11 +29,11 @@ class WorkItemEventSourcedEntity(
             }
         }
 
-    fun handleTicketCreatedEvent(event: WorkItemEvent): WorkItem {
-        val payload: CreateWorkItemCommand = objectMapper.treeToValue(event.data, CreateWorkItemCommand::class.java)
+    fun handleTicketCreatedEvent(event: DomainEvent): WorkItem {
+        val payload: CreateWorkItemEvent = objectMapper.treeToValue(event.data, CreateWorkItemEvent::class.java)
         return WorkItem(
-            boardId = event.boardId,
-            workItemId = event.workItemId,
+            boardId = payload.boardId,
+            workItemId = payload.workItemId,
             status = payload.status,
             title = payload.title,
             description = payload.description,
@@ -45,7 +45,7 @@ class WorkItemEventSourcedEntity(
 
     fun handleTicketUpdatedEvent(
         entity: WorkItem?,
-        event: WorkItemEvent,
+        event: DomainEvent,
     ): WorkItem {
         val payload: UpdateWorkItemCommand = objectMapper.treeToValue(event.data, UpdateWorkItemCommand::class.java)
         if (entity == null) throw RuntimeException("this should never happen")

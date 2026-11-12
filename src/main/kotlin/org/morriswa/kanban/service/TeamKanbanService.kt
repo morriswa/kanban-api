@@ -85,6 +85,7 @@ class TeamKanbanService(
                     title = request.title,
                     description = request.description,
                     createdBy = userId,
+                    boardId = boardId,
                 ),
             )
         } ?: throw BadRequestException("didnt find the requested team board $boardId and team $teamId")

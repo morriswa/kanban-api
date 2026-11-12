@@ -1,6 +1,6 @@
 package org.morriswa.kanban.eventsourcedentity
 
-interface EventSourcedEntity<T, V> {
+interface EventSourcedEntityState<T, V> {
     val events: List<V>
 
     fun applyEvent(
@@ -8,7 +8,7 @@ interface EventSourcedEntity<T, V> {
         event: V,
     ): T
 
-    fun applyEvents(): T {
+    fun current(): T {
         var entity: T? = null
         for (eventInOrder in events) {
             entity = applyEvent(entity, eventInOrder)

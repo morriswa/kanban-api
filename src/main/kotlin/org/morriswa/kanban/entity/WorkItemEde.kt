@@ -14,26 +14,26 @@ import java.io.Serializable
 import java.time.Instant
 import java.util.UUID
 
-@Entity
-@Table(name = "work_item_event")
-class WorkItemEvent(
-    @Id
-    @Generated(event = [EventType.INSERT])
-    @Column(name = "event_id", nullable = false, updatable = false, insertable = false)
-    var eventId: UUID? = null,
-    @Column(name = "board_id", nullable = false, updatable = false)
-    var boardId: UUID,
-    @Column(name = "work_item_id", nullable = false, updatable = false)
-    var workItemId: Int,
-    @Column(name = "event_type", nullable = false, updatable = false)
-    var eventType: String,
-    @org.hibernate.annotations.Generated(event = [EventType.INSERT])
-    @Column(name = "date_committed", nullable = false, updatable = false, insertable = false)
-    var dateCommitted: Instant? = null,
-    @JdbcTypeCode(SqlTypes.JSON)
-    @Column(nullable = false, updatable = false)
-    var data: JsonNode,
-)
+// @Entity
+// @Table(name = "work_item_event")
+// class WorkItemEvent(
+//    @Id
+//    @Generated(event = [EventType.INSERT])
+//    @Column(name = "event_id", nullable = false, updatable = false, insertable = false)
+//    var eventId: UUID? = null,
+//    @Column(name = "board_id", nullable = false, updatable = false)
+//    var boardId: UUID,
+//    @Column(name = "work_item_id", nullable = false, updatable = false)
+//    var workItemId: Int,
+//    @Column(name = "event_type", nullable = false, updatable = false)
+//    var eventType: String,
+//    @org.hibernate.annotations.Generated(event = [EventType.INSERT])
+//    @Column(name = "date_committed", nullable = false, updatable = false, insertable = false)
+//    var dateCommitted: Instant? = null,
+//    @JdbcTypeCode(SqlTypes.JSON)
+//    @Column(nullable = false, updatable = false)
+//    var data: JsonNode,
+// )
 
 data class WorkItemId(
     val boardId: UUID? = null,
