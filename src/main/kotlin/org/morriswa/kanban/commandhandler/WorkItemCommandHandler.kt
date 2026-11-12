@@ -34,7 +34,7 @@ class WorkItemCommandHandler(
         log.debug("Received CreateWorkItemCommand on board: {}", command.boardId)
         val workItemId = workItemIds.next(command.boardId)
         val stateId = lockWorkItem(command.boardId, workItemId)
-        val createWorkItemEvent =
+        val event =
             CreateWorkItemEvent(
                 boardId = command.boardId,
                 workItemId = workItemId,
@@ -48,15 +48,9 @@ class WorkItemCommandHandler(
             "WorkItem",
             "TICKET_CREATED",
             stateId,
-            createWorkItemEvent,
+            event,
         )
-
-        log.debug("Begin WorkItemView hydration for workItem: {} on board: {}", workItemId, command.boardId)
-        getWorkItemFromSource(command.boardId, workItemId)?.let {
-            val view = it.current().toView()
-            workItemViews.save(view)
-        }
-        log.info("Hydrated WorkItemView for workItem: {} on board: {}", workItemId, command.boardId)
+        hydrateWorkItemView(event.boardId, event.workItemId)
     }
 
     @Transactional
@@ -75,16 +69,22 @@ class WorkItemCommandHandler(
             stateId = stateId,
             event = event,
         )
+        hydrateWorkItemView(request.boardId, request.workItemId)
+    }
 
-        log.debug("Begin WorkItemView hydration for workItem: {} on board: {}", request.workItemId, request.boardId)
-        getWorkItemFromSource(request.boardId, request.workItemId)?.let { source ->
+    fun hydrateWorkItemView(
+        boardId: UUID,
+        workItemId: Int,
+    ) {
+        log.debug("Begin WorkItemView hydration for workItem: {} on board: {}", workItemId, boardId)
+        getWorkItemFromSource(boardId, workItemId)?.let { source ->
             val view = source.current().toView()
             workItemViews.save(view)
         }
-        log.info("Hydrated WorkItemView for workItem: {} on board: {}", request.workItemId, request.boardId)
+        log.info("Hydrated WorkItemView for workItem: {} on board: {}", workItemId, boardId)
     }
 
-    fun lockWorkItem(
+    private fun lockWorkItem(
         boardId: UUID,
         workItemId: Int,
     ): UUID =
@@ -94,7 +94,7 @@ class WorkItemCommandHandler(
                 return workItemStateMap.lock(boardId, workItemId) ?: throw RuntimeException("Failed to create state")
             }
 
-    fun getWorkItemFromSource(
+    private fun getWorkItemFromSource(
         boardId: UUID,
         workItemId: Int,
     ): WorkItemState? {
