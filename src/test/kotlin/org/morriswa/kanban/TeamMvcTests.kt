@@ -116,12 +116,7 @@ class TeamMvcTests : TestBed() {
         val boardId = boards[0].boardId!!
 
         assertThat(postWorkItem(teamId, boardId, userId, workItemTitle))
-            .hasStatus(HttpStatus.OK)
-            .bodyJson()
-            .hasPathSatisfying("$.title") { e -> e.assertThat().isEqualTo(workItemTitle) }
-            .hasPathSatisfying("$.status") { e -> e.assertThat().isEqualTo("todo") }
-            .hasPathSatisfying("$.createdBy") { e -> e.assertThat().isEqualTo(userId.toString()) }
-            .hasPathSatisfying("$.dateCreated") { e -> e.assertThat().isNotNull() }
+            .hasStatus(HttpStatus.NO_CONTENT)
 
         val workItem = teamKanbanService.getKanbanBoardWorkItems(userId, teamId, boardId)[0]
         val workItemId = workItem.workItemId

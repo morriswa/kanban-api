@@ -1,12 +1,13 @@
 package org.morriswa.kanban.service
 
 import jakarta.transaction.Transactional
-import org.morriswa.kanban.aggregate.WorkItemAgg
 import org.morriswa.kanban.dao.WorkItemEventRepo
+import org.morriswa.kanban.dao.WorkItemViewRepo
 import org.morriswa.kanban.entity.WorkItemEvent
+import org.morriswa.kanban.eventsourcedentity.WorkItemEventSourcedEntity
 import org.morriswa.kanban.model.CreateWorkItemPayload
 import org.morriswa.kanban.model.UpdateWorkItemPayload
-import org.morriswa.kanban.model.WorkItemAggSum
+import org.morriswa.kanban.model.toView
 import org.springframework.stereotype.Service
 import tools.jackson.databind.ObjectMapper
 import java.util.UUID
@@ -14,24 +15,29 @@ import java.util.UUID
 @Service
 class WorkItemLifecycleManager(
     private val workItemEvents: WorkItemEventRepo,
+    private val workItemViews: WorkItemViewRepo,
     private val objectMapper: ObjectMapper,
 ) {
     @Transactional
     fun createItem(
         boardId: UUID,
         request: CreateWorkItemPayload,
-    ): WorkItemAggSum? {
-        val newWorkItemId = workItemEvents.nextWorkItemIdForBoard(boardId)
+    ) {
+        val workItemId: Int = workItemEvents.nextWorkItemIdForBoard(boardId)
         workItemEvents.save(
             WorkItemEvent(
                 boardId = boardId,
-                workItemId = newWorkItemId,
+                workItemId = workItemId,
                 eventId = 1,
                 eventType = "TICKET_CREATED",
                 data = objectMapper.valueToTree(request),
             ),
         )
-        return getWorkItem(boardId, newWorkItemId)
+
+        getWorkItemFromSource(boardId, workItemId)?.let {
+            val view = it.applyEvents().toView()
+            workItemViews.save(view)
+        }
     }
 
     @Transactional
@@ -39,7 +45,7 @@ class WorkItemLifecycleManager(
         boardId: UUID,
         workItemId: Int,
         request: UpdateWorkItemPayload,
-    ): WorkItemAggSum? {
+    ) {
         // TODO agg validation
         val newEventId = workItemEvents.nextEventId(boardId, workItemId)
         workItemEvents.save(
@@ -51,24 +57,30 @@ class WorkItemLifecycleManager(
                 data = objectMapper.valueToTree(request),
             ),
         )
-        return getWorkItem(boardId, workItemId)
+
+        getWorkItemsFromSource(boardId).forEach { source ->
+            val view = source.applyEvents().toView()
+            workItemViews.save(view)
+        }
     }
 
-    fun getWorkItems(boardId: UUID): List<WorkItemAggSum> =
+    fun getWorkItemFromSource(
+        boardId: UUID,
+        workItemId: Int,
+    ): WorkItemEventSourcedEntity? {
+        val workItemEvents =
+            workItemEvents.getAllByBoardIdAndWorkItemId(boardId, workItemId)
+
+        if (workItemEvents.isEmpty()) {
+            return null
+        }
+        return WorkItemEventSourcedEntity(objectMapper, workItemEvents)
+    }
+
+    private fun getWorkItemsFromSource(boardId: UUID): List<WorkItemEventSourcedEntity> =
         workItemEvents
             .getAllByBoardId(boardId)
             .groupBy { it.workItemId }
             .values
-            .mapNotNull { events -> WorkItemAgg(objectMapper, events).sum() }
-
-    fun getWorkItem(
-        boardId: UUID,
-        workItemId: Int,
-    ): WorkItemAggSum? {
-        val workItemEvents = workItemEvents.getAllByBoardIdAndWorkItemId(boardId, workItemId)
-        if (workItemEvents.isEmpty()) {
-            return null
-        }
-        return WorkItemAgg(objectMapper, workItemEvents).sum() ?: throw RuntimeException("bad work item id $workItemId board $boardId")
-    }
+            .map { events -> WorkItemEventSourcedEntity(objectMapper, events) }
 }

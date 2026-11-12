@@ -10,7 +10,7 @@ import java.util.UUID
 
 @Entity
 @Table(name = "work_item")
-class WorkItem(
+class WorkItemEntity(
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
     @Column(name = "id", nullable = false)

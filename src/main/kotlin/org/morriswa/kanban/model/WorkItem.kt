@@ -1,5 +1,6 @@
 package org.morriswa.kanban.model
 
+import org.morriswa.kanban.entity.WorkItemView
 import java.time.Instant
 import java.util.UUID
 
@@ -27,14 +28,40 @@ data class WorkItemWire(
     val assignedTo: UUID? = null,
 )
 
-data class WorkItemAggSum(
+data class WorkItem(
     val boardId: UUID,
     val workItemId: Int,
     var status: String,
     var title: String? = null,
     var description: String? = null,
     var assignedTo: UUID? = null,
-    val dateCreated: Instant? = null,
+    val dateCreated: Instant,
     val createdBy: UUID,
-    var lastUpdated: Instant? = null,
+    var lastUpdated: Instant,
 )
+
+fun WorkItemView.toWire(): WorkItem =
+    WorkItem(
+        boardId = boardId,
+        workItemId = workItemId,
+        status = status,
+        title = title,
+        description = description,
+        assignedTo = assignedTo,
+        dateCreated = dateCreated,
+        createdBy = createdBy,
+        lastUpdated = lastUpdated,
+    )
+
+fun WorkItem.toView(): WorkItemView =
+    WorkItemView(
+        boardId = boardId,
+        workItemId = workItemId,
+        status = status,
+        title = title,
+        description = description,
+        assignedTo = assignedTo,
+        dateCreated = dateCreated,
+        createdBy = createdBy,
+        lastUpdated = lastUpdated,
+    )

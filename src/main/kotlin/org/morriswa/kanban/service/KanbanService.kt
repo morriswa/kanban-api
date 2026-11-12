@@ -4,7 +4,7 @@ import jakarta.transaction.Transactional
 import org.morriswa.kanban.dao.KanbanBoardRepo
 import org.morriswa.kanban.dao.WorkItemRepo
 import org.morriswa.kanban.entity.KanbanBoard
-import org.morriswa.kanban.entity.WorkItem
+import org.morriswa.kanban.entity.WorkItemEntity
 import org.morriswa.kanban.exception.ForbiddenRequestException
 import org.morriswa.kanban.model.WorkItemWire
 import org.slf4j.LoggerFactory
@@ -42,26 +42,26 @@ class KanbanService(
     fun createWorkItem(
         userId: UUID,
         request: WorkItemWire,
-    ): WorkItem {
+    ): WorkItemEntity {
         if (!userOwnsBoard(userId, request.boardId!!)) {
             throw ForbiddenRequestException("not your board")
         }
-        val workItem =
-            WorkItem(
+        val workItemEntity =
+            WorkItemEntity(
                 workItemId = workItems.nextWorkItemIdForBoard(request.boardId),
                 boardId = request.boardId,
                 status = request.status!!,
                 title = request.title,
                 description = request.description,
             )
-        log.debug("Creating work item ${workItem.workItemId}")
-        return workItems.save(workItem)
+        log.debug("Creating work item ${workItemEntity.workItemId}")
+        return workItems.save(workItemEntity)
     }
 
     fun getKanbanBoardWorkItems(
         userId: UUID,
         boardId: UUID,
-    ): List<WorkItem> {
+    ): List<WorkItemEntity> {
         if (!userOwnsBoard(userId, boardId)) {
             throw ForbiddenRequestException("not your board")
         }
@@ -72,7 +72,7 @@ class KanbanService(
         boardId: UUID,
         workItemId: Long,
         userId: UUID,
-    ): WorkItem? {
+    ): WorkItemEntity? {
         if (!userOwnsBoard(userId, boardId)) {
             throw ForbiddenRequestException("not your board")
         }
@@ -96,7 +96,7 @@ class KanbanService(
         workItemId: Long,
         field: String,
         message: String,
-    ): WorkItem? {
+    ): WorkItemEntity? {
         if (!WORK_ITEM_UPDATABLE_PROPERTIES.contains(field)) {
             throw ForbiddenRequestException("not updatable field")
         }
@@ -104,7 +104,7 @@ class KanbanService(
             throw ForbiddenRequestException("not your board")
         }
         return workItems.getByBoardIdAndWorkItemId(boardId, workItemId)?.let { workItem ->
-            val field = workItem::class.memberProperties.firstOrNull { it.name == field } as? KMutableProperty<WorkItem>
+            val field = workItem::class.memberProperties.firstOrNull { it.name == field } as? KMutableProperty<WorkItemEntity>
             if (field?.setter == null) {
                 throw RuntimeException("for some reason we couldnt find or access the field $field")
             }
@@ -141,7 +141,7 @@ class KanbanService(
             throw ForbiddenRequestException("not your board")
         }
         return kanbanBoards.getByBoardId(boardId)?.let { kanbanBoard ->
-            val field = kanbanBoard::class.memberProperties.firstOrNull { it.name == field } as? KMutableProperty<WorkItem>
+            val field = kanbanBoard::class.memberProperties.firstOrNull { it.name == field } as? KMutableProperty<WorkItemEntity>
             if (field?.setter == null) {
                 throw RuntimeException("for some reason we couldnt find or access the field $field")
             }

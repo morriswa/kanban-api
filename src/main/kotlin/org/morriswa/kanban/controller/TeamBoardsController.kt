@@ -2,7 +2,7 @@ package org.morriswa.kanban.controller
 
 import org.morriswa.kanban.entity.KanbanBoard
 import org.morriswa.kanban.model.GenericMessage
-import org.morriswa.kanban.model.WorkItemAggSum
+import org.morriswa.kanban.model.WorkItem
 import org.morriswa.kanban.model.WorkItemWire
 import org.morriswa.kanban.service.TeamKanbanService
 import org.springframework.http.ResponseEntity
@@ -48,8 +48,7 @@ class TeamBoardsController(
         @RequestHeader(Headers.USER_ID) userId: UUID,
         @PathVariable teamId: UUID,
         @PathVariable boardId: UUID,
-    ): ResponseEntity<List<WorkItemAggSum>> =
-        teamKanbanService.getKanbanBoardWorkItems(userId, teamId, boardId).let { ResponseEntity.ok(it) }
+    ): ResponseEntity<List<WorkItem>> = teamKanbanService.getKanbanBoardWorkItems(userId, teamId, boardId).let { ResponseEntity.ok(it) }
 
     @PostMapping("/team/{teamId}/board/{boardId}/items")
     fun createWorkItem(
@@ -57,9 +56,10 @@ class TeamBoardsController(
         @PathVariable teamId: UUID,
         @PathVariable boardId: UUID,
         @RequestBody request: WorkItemWire,
-    ): ResponseEntity<WorkItemAggSum> =
-        teamKanbanService.createWorkItem(userId, teamId, boardId, request)?.let { ResponseEntity.ok(it) }
-            ?: ResponseEntity.noContent().build()
+    ): ResponseEntity<Void> {
+        teamKanbanService.createWorkItem(userId, teamId, boardId, request)
+        return ResponseEntity.noContent().build()
+    }
 
     @GetMapping("/team/{teamId}/board/{boardId}/item/{workItemId}")
     fun getWorkItem(
@@ -81,8 +81,8 @@ class TeamBoardsController(
         @PathVariable workItemId: Int,
         @PathVariable field: String,
         @RequestBody request: GenericMessage,
-    ): ResponseEntity<Void> =
-        teamKanbanService.updateWorkItemField(userId, teamId, boardId, workItemId, field, request.message)?.let {
-            ResponseEntity.noContent().build()
-        } ?: ResponseEntity.notFound().build()
+    ): ResponseEntity<Void> {
+        teamKanbanService.updateWorkItemField(userId, teamId, boardId, workItemId, field, request.message)
+        return ResponseEntity.noContent().build()
+    }
 }

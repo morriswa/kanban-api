@@ -1,7 +1,7 @@
 package org.morriswa.kanban.controller
 
 import org.morriswa.kanban.entity.KanbanBoard
-import org.morriswa.kanban.entity.WorkItem
+import org.morriswa.kanban.entity.WorkItemEntity
 import org.morriswa.kanban.model.GenericMessage
 import org.morriswa.kanban.model.WorkItemWire
 import org.morriswa.kanban.service.KanbanService
@@ -47,14 +47,14 @@ class LegacyUserKanbanController(
     fun getKanbanBoardWorkItems(
         @RequestParam userId: UUID,
         @RequestParam boardId: UUID,
-    ): ResponseEntity<List<WorkItem>> = ResponseEntity.ok(service.getKanbanBoardWorkItems(userId, boardId))
+    ): ResponseEntity<List<WorkItemEntity>> = ResponseEntity.ok(service.getKanbanBoardWorkItems(userId, boardId))
 
     @GetMapping("/board/{boardId}/item/{workItemId}")
     fun getWorkItem(
         @PathVariable boardId: UUID,
         @PathVariable workItemId: Long,
         @RequestParam userId: UUID,
-    ): ResponseEntity<WorkItem> {
+    ): ResponseEntity<WorkItemEntity> {
         return service.getWorkItem(boardId, workItemId, userId)?.let {
             return ResponseEntity.ok(it)
         } ?: ResponseEntity.notFound().build()

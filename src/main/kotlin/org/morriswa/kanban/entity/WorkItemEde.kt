@@ -41,3 +41,34 @@ class WorkItemEvent(
     @Column(nullable = false, updatable = false)
     var data: JsonNode,
 )
+
+data class WorkItemId(
+    val boardId: UUID? = null,
+    val workItemId: Int? = null,
+) : Serializable
+
+@Entity
+@Table(name = "work_item_view")
+@IdClass(WorkItemId::class)
+class WorkItemView(
+    @Id
+    @Column(name = "board_id", nullable = false, updatable = false)
+    var boardId: UUID,
+    @Id
+    @Column(name = "work_item_id", nullable = false, updatable = false)
+    var workItemId: Int,
+    @Column(nullable = false)
+    var status: String,
+    @Column
+    var title: String?,
+    @Column
+    var description: String?,
+    @Column
+    var assignedTo: UUID?,
+    @Column(nullable = false, updatable = false)
+    var dateCreated: Instant,
+    @Column(nullable = false, updatable = false)
+    var lastUpdated: Instant,
+    @Column(nullable = false, updatable = false)
+    var createdBy: UUID,
+)
