@@ -1,12 +1,12 @@
 package org.morriswa.kanban.service
 
 import jakarta.transaction.Transactional
-import org.morriswa.kanban.dao.KanbanBoardRepo
-import org.morriswa.kanban.dao.WorkItemRepo
 import org.morriswa.kanban.entity.KanbanBoard
 import org.morriswa.kanban.entity.WorkItemEntity
 import org.morriswa.kanban.exception.ForbiddenRequestException
 import org.morriswa.kanban.model.WorkItemWire
+import org.morriswa.kanban.repo.KanbanBoardRepo
+import org.morriswa.kanban.repo.WorkItemRepo
 import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Service
 import java.util.UUID

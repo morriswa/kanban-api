@@ -1,8 +1,8 @@
 package org.morriswa.kanban.service
 
 import jakarta.transaction.Transactional
-import org.morriswa.kanban.dao.WorkItemIdNextIdRepo
 import org.morriswa.kanban.entity.WorkItemIdNextId
+import org.morriswa.kanban.repo.WorkItemIdNextIdRepo
 import org.springframework.stereotype.Service
 import java.util.UUID
 

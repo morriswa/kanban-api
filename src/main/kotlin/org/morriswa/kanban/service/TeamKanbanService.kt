@@ -1,12 +1,12 @@
 package org.morriswa.kanban.service
 
-import org.morriswa.kanban.dao.KanbanBoardRepo
 import org.morriswa.kanban.entity.KanbanBoard
 import org.morriswa.kanban.exception.BadRequestException
 import org.morriswa.kanban.model.CreateWorkItemCommand
 import org.morriswa.kanban.model.UpdateWorkItemCommand
 import org.morriswa.kanban.model.WorkItem
 import org.morriswa.kanban.model.WorkItemWire
+import org.morriswa.kanban.repo.KanbanBoardRepo
 import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Service
 import java.util.UUID

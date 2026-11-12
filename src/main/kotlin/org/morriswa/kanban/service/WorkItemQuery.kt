@@ -1,8 +1,8 @@
 package org.morriswa.kanban.service
 
-import org.morriswa.kanban.dao.WorkItemViewRepo
 import org.morriswa.kanban.model.WorkItem
 import org.morriswa.kanban.model.toWire
+import org.morriswa.kanban.repo.WorkItemViewRepo
 import org.springframework.stereotype.Service
 import java.util.UUID
 

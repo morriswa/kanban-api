@@ -1,13 +1,13 @@
 package org.morriswa.kanban.service
 
-import org.morriswa.kanban.dao.TeamRepo
-import org.morriswa.kanban.dao.TeamRosterRepo
 import org.morriswa.kanban.entity.Team
 import org.morriswa.kanban.entity.TeamRoster
 import org.morriswa.kanban.exception.BadRequestException
 import org.morriswa.kanban.model.TeamWire
 import org.morriswa.kanban.model.User
 import org.morriswa.kanban.proxy.UserProxy
+import org.morriswa.kanban.repo.TeamRepo
+import org.morriswa.kanban.repo.TeamRosterRepo
 import org.springframework.stereotype.Service
 import java.util.UUID
 

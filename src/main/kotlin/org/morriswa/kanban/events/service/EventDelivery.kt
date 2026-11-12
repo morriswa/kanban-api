@@ -1,7 +1,6 @@
 package org.morriswa.kanban.events.service
 
 import jakarta.transaction.Transactional
-import org.morriswa.kanban.entity.WorkItemStateEntity
 import org.morriswa.kanban.events.entity.DomainEvent
 import org.morriswa.kanban.events.model.Event
 import org.morriswa.kanban.events.repo.DomainEventRepo

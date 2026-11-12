@@ -1,4 +1,4 @@
-package org.morriswa.kanban.dao
+package org.morriswa.kanban.repo
 
 import org.morriswa.kanban.entity.WorkItemEntity
 import org.springframework.data.jpa.repository.Query

@@ -1,8 +1,6 @@
 package org.morriswa.kanban.service
 
-import org.morriswa.kanban.dao.WorkItemStateRepo
-import org.morriswa.kanban.dao.WorkItemViewRepo
-import org.morriswa.kanban.entity.WorkItemStateEntity
+import org.morriswa.kanban.entity.WorkItemStateMap
 import org.morriswa.kanban.events.service.EventDelivery
 import org.morriswa.kanban.events.service.EventLookupService
 import org.morriswa.kanban.model.CreateWorkItemCommand
@@ -10,6 +8,8 @@ import org.morriswa.kanban.model.CreateWorkItemEvent
 import org.morriswa.kanban.model.UpdateWorkItemCommand
 import org.morriswa.kanban.model.UpdateWorkItemEvent
 import org.morriswa.kanban.model.toView
+import org.morriswa.kanban.repo.WorkItemStateMapRepo
+import org.morriswa.kanban.repo.WorkItemViewRepo
 import org.morriswa.kanban.state.WorkItemState
 import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Service
@@ -19,7 +19,7 @@ import java.util.UUID
 @Service
 class WorkItemCommandHandler(
     private val workItemViews: WorkItemViewRepo,
-    private val workItemState: WorkItemStateRepo,
+    private val workItemState: WorkItemStateMapRepo,
     private val eventStream: EventDelivery,
     private val eventLookup: EventLookupService,
     private val workItemIds: WorkItemIdService,
@@ -91,7 +91,7 @@ class WorkItemCommandHandler(
         workItemId: Int,
     ): UUID =
         workItemState.getByBoardIdAndWorkItemId(boardId, workItemId)?.stateId
-            ?: workItemState.save(WorkItemStateEntity(boardId = boardId, workItemId = workItemId)).stateId
+            ?: workItemState.save(WorkItemStateMap(boardId = boardId, workItemId = workItemId)).stateId
             ?: throw RuntimeException("Failed to create state")
 
     fun getWorkItemFromSource(

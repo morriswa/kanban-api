@@ -54,7 +54,7 @@ class WorkItemIdNextId(
 
 @Entity
 @Table(name = "work_item_state")
-class WorkItemStateEntity(
+class WorkItemStateMap(
     @Id
     @Generated(event = [EventType.INSERT])
     @Column(name = "state_id", nullable = false, updatable = false, insertable = false)
