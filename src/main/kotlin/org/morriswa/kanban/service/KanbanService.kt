@@ -35,7 +35,7 @@ class KanbanService(
 
     fun getUserKanbanBoards(userId: UUID): List<KanbanBoard> = kanbanBoards.getAllByUserId(userId)
 
-    private fun userOwnsBoard(
+    fun userOwnsBoard(
         userId: UUID,
         boardId: UUID,
         board: KanbanBoard? = null,
