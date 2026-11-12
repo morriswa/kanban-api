@@ -1,8 +1,8 @@
 package org.morriswa.kanban.controller
 
 import org.morriswa.kanban.entity.KanbanBoard
-import org.morriswa.kanban.entity.WorkItem
 import org.morriswa.kanban.model.GenericMessage
+import org.morriswa.kanban.model.WorkItem
 import org.morriswa.kanban.model.WorkItemWire
 import org.morriswa.kanban.service.TeamKanbanService
 import org.springframework.http.ResponseEntity
@@ -30,8 +30,9 @@ class TeamBoardsController(
         @RequestHeader(Headers.USER_ID) userId: UUID,
         @PathVariable teamId: UUID,
         @RequestBody request: KanbanBoard,
-    ) {
+    ): ResponseEntity<Void> {
         teamKanbanService.createBoard(userId, teamId, request)
+        return ResponseEntity.noContent().build()
     }
 
     @GetMapping("/team/{teamId}/board/{boardId}")
@@ -47,9 +48,7 @@ class TeamBoardsController(
         @RequestHeader(Headers.USER_ID) userId: UUID,
         @PathVariable teamId: UUID,
         @PathVariable boardId: UUID,
-    ): ResponseEntity<List<WorkItem>> =
-        teamKanbanService.getKanbanBoardWorkItems(userId, teamId, boardId)?.let { ResponseEntity.ok(it) }
-            ?: ResponseEntity.notFound().build()
+    ): ResponseEntity<List<WorkItem>> = teamKanbanService.getKanbanBoardWorkItems(userId, teamId, boardId).let { ResponseEntity.ok(it) }
 
     @PostMapping("/team/{teamId}/board/{boardId}/items")
     fun createWorkItem(
@@ -67,8 +66,8 @@ class TeamBoardsController(
         @RequestHeader(Headers.USER_ID) userId: UUID,
         @PathVariable teamId: UUID,
         @PathVariable boardId: UUID,
-        @PathVariable workItemId: Long,
-    ): ResponseEntity<WorkItem> {
+        @PathVariable workItemId: Int,
+    ): ResponseEntity<Any> {
         return teamKanbanService.getWorkItem(userId, teamId, boardId, workItemId)?.let {
             return ResponseEntity.ok(it)
         } ?: ResponseEntity.notFound().build()
@@ -79,11 +78,11 @@ class TeamBoardsController(
         @RequestHeader(Headers.USER_ID) userId: UUID,
         @PathVariable teamId: UUID,
         @PathVariable boardId: UUID,
-        @PathVariable workItemId: Long,
+        @PathVariable workItemId: Int,
         @PathVariable field: String,
         @RequestBody request: GenericMessage,
-    ): ResponseEntity<Void> =
-        teamKanbanService.updateWorkItemField(userId, teamId, boardId, workItemId, field, request.message)?.let {
-            ResponseEntity.noContent().build()
-        } ?: ResponseEntity.notFound().build()
+    ): ResponseEntity<Void> {
+        teamKanbanService.updateWorkItemField(userId, teamId, boardId, workItemId, field, request.message)
+        return ResponseEntity.noContent().build()
+    }
 }

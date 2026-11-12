@@ -2,29 +2,65 @@ package org.morriswa.kanban.entity
 
 import jakarta.persistence.Column
 import jakarta.persistence.Entity
-import jakarta.persistence.GeneratedValue
-import jakarta.persistence.GenerationType
 import jakarta.persistence.Id
+import jakarta.persistence.IdClass
 import jakarta.persistence.Table
+import org.hibernate.annotations.Generated
+import org.hibernate.generator.EventType
+import java.io.Serializable
+import java.time.Instant
 import java.util.UUID
 
+data class WorkItemId(
+    val boardId: UUID? = null,
+    val workItemId: Int? = null,
+) : Serializable
+
 @Entity
-@Table(name = "work_item")
-class WorkItem(
+@Table(name = "work_item_view")
+@IdClass(WorkItemId::class)
+class WorkItemView(
     @Id
-    @GeneratedValue(strategy = GenerationType.UUID)
-    @Column(name = "id", nullable = false)
-    var id: UUID? = null,
-    @Column(name = "board_id", nullable = false)
+    @Column(name = "board_id", nullable = false, updatable = false)
     var boardId: UUID,
-    @Column(name = "work_item_id", nullable = false, unique = true, updatable = false)
-    var workItemId: Long,
-    @Column(name = "assigned_to")
-    var assignedTo: UUID? = null,
+    @Id
+    @Column(name = "work_item_id", nullable = false, updatable = false)
+    var workItemId: Int,
     @Column(nullable = false)
-    var status: String = "todo",
-    @Column(name = "title", nullable = false)
-    var title: String,
+    var status: String,
     @Column
-    var description: String? = null,
+    var title: String?,
+    @Column
+    var description: String?,
+    @Column
+    var assignedTo: UUID?,
+    @Column(nullable = false, updatable = false)
+    var dateCreated: Instant,
+    @Column(nullable = false, updatable = false)
+    var lastUpdated: Instant,
+    @Column(nullable = false, updatable = false)
+    var createdBy: UUID,
+)
+
+@Entity
+@Table(name = "next_work_item_id")
+class WorkItemIdNextId(
+    @Id
+    @Column(name = "board_id", nullable = false, updatable = false)
+    var boardId: UUID,
+    @Column(name = "work_item_id", nullable = false)
+    var workItemId: Int,
+)
+
+@Entity
+@Table(name = "work_item_state")
+class WorkItemStateMap(
+    @Id
+    @Generated(event = [EventType.INSERT])
+    @Column(name = "state_id", nullable = false, updatable = false, insertable = false)
+    var stateId: UUID? = null,
+    @Column(name = "board_id", nullable = false, updatable = false)
+    var boardId: UUID,
+    @Column(name = "work_item_id", nullable = false, updatable = false)
+    var workItemId: Int,
 )

@@ -1,4 +1,4 @@
-package org.morriswa.kanban.spring.config
+package org.morriswa.kanban.config
 
 import com.zaxxer.hikari.HikariConfig
 import com.zaxxer.hikari.HikariDataSource

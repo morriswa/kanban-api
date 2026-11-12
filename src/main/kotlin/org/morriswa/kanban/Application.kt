@@ -1,4 +1,4 @@
-package org.morriswa.kanban.spring
+package org.morriswa.kanban
 
 import org.springframework.boot.autoconfigure.SpringBootApplication
 import org.springframework.boot.context.properties.ConfigurationPropertiesScan
@@ -10,11 +10,10 @@ import org.springframework.data.jpa.repository.config.EnableJpaRepositories
 import org.springframework.transaction.annotation.EnableTransactionManagement
 
 @EnableTransactionManagement
-@EnableJpaRepositories(basePackages = ["org.morriswa.kanban.dao"])
-@EntityScan(basePackages = ["org.morriswa.kanban.entity"])
-@ConfigurationPropertiesScan(basePackages = ["org.morriswa.kanban.spring.config"])
+@EnableJpaRepositories
+@EntityScan
+@ConfigurationPropertiesScan
 @SpringBootApplication(
-    scanBasePackages = ["org.morriswa.kanban"],
     exclude = [DataSourceAutoConfiguration::class, UserDetailsServiceAutoConfiguration::class],
 )
 class Application

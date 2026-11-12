@@ -26,6 +26,18 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres
+
+        env:
+          POSTGRES_PASSWORD: password
+          POSTGRES_USER: kanban_api_service_role
+          POSTGRES_DB: kanban_api
+
+        ports:
+          - 5432:5432
+
     steps:
 
     - uses: actions/checkout@v6
@@ -44,6 +56,11 @@ jobs:
 
     - name: Ktlint
       run: ./gradlew ktlintCheck
+
+    - name: Test
+      run: |
+        ./gradlew test
+        rm -rf build/libs
 
     - name: Build
       run: |
