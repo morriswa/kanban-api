@@ -54,7 +54,7 @@ class WorkItemCommandHandler(
             val view = it.current().toView()
             workItemViews.save(view)
         }
-        log.debug("Hydrated WorkItemView for workItem: {} on board: {}", workItemId, command.boardId)
+        log.info("Hydrated WorkItemView for workItem: {} on board: {}", workItemId, command.boardId)
     }
 
     fun updateItem(request: UpdateWorkItemCommand) {
@@ -74,11 +74,11 @@ class WorkItemCommandHandler(
         )
 
         log.debug("Begin WorkItemView hydration for workItem: {} on board: {}", request.workItemId, request.boardId)
-        getWorkItemsFromSource(request.boardId).forEach { source ->
+        getWorkItemFromSource(request.boardId, request.workItemId)?.let { source ->
             val view = source.current().toView()
             workItemViews.save(view)
         }
-        log.debug("Hydrated WorkItemView for workItem: {} on board: {}", request.workItemId, request.boardId)
+        log.info("Hydrated WorkItemView for workItem: {} on board: {}", request.workItemId, request.boardId)
     }
 
     fun stateId(
@@ -100,9 +100,4 @@ class WorkItemCommandHandler(
         }
         return WorkItemState(objectMapper, workItemEvents)
     }
-
-    private fun getWorkItemsFromSource(boardId: UUID): List<WorkItemState> =
-        workItemStateMap.getAllByBoardId(boardId).map { it.stateId!! }.map { stateId ->
-            WorkItemState(objectMapper, eventLookup.getEventLedger("WorkItem", stateId))
-        }
 }
