@@ -1,8 +1,8 @@
 package org.morriswa.kanban.eventsourcedentity
 
 import org.morriswa.kanban.entity.WorkItemEvent
-import org.morriswa.kanban.model.CreateWorkItemPayload
-import org.morriswa.kanban.model.UpdateWorkItemPayload
+import org.morriswa.kanban.model.CreateWorkItemCommand
+import org.morriswa.kanban.model.UpdateWorkItemCommand
 import org.morriswa.kanban.model.WorkItem
 import tools.jackson.databind.ObjectMapper
 import java.util.UUID
@@ -30,7 +30,7 @@ class WorkItemEventSourcedEntity(
         }
 
     fun handleTicketCreatedEvent(event: WorkItemEvent): WorkItem {
-        val payload: CreateWorkItemPayload = objectMapper.treeToValue(event.data, CreateWorkItemPayload::class.java)
+        val payload: CreateWorkItemCommand = objectMapper.treeToValue(event.data, CreateWorkItemCommand::class.java)
         return WorkItem(
             boardId = event.boardId,
             workItemId = event.workItemId,
@@ -47,7 +47,7 @@ class WorkItemEventSourcedEntity(
         entity: WorkItem?,
         event: WorkItemEvent,
     ): WorkItem {
-        val payload: UpdateWorkItemPayload = objectMapper.treeToValue(event.data, UpdateWorkItemPayload::class.java)
+        val payload: UpdateWorkItemCommand = objectMapper.treeToValue(event.data, UpdateWorkItemCommand::class.java)
         if (entity == null) throw RuntimeException("this should never happen")
         if (payload.clearFields.isNotEmpty()) {
             payload.clearFields.forEach { fieldToClear ->

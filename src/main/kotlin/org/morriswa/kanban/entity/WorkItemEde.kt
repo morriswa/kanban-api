@@ -5,6 +5,7 @@ import jakarta.persistence.Entity
 import jakarta.persistence.Id
 import jakarta.persistence.IdClass
 import jakarta.persistence.Table
+import org.hibernate.annotations.Generated
 import org.hibernate.annotations.JdbcTypeCode
 import org.hibernate.generator.EventType
 import org.hibernate.type.SqlTypes
@@ -13,25 +14,17 @@ import java.io.Serializable
 import java.time.Instant
 import java.util.UUID
 
-data class WorkItemEventId(
-    val boardId: UUID? = null,
-    val workItemId: Int? = null,
-    val eventId: Int? = null,
-) : Serializable
-
 @Entity
 @Table(name = "work_item_event")
-@IdClass(WorkItemEventId::class)
 class WorkItemEvent(
     @Id
+    @Generated(event = [EventType.INSERT])
+    @Column(name = "event_id", nullable = false, updatable = false, insertable = false)
+    var eventId: UUID? = null,
     @Column(name = "board_id", nullable = false, updatable = false)
     var boardId: UUID,
-    @Id
     @Column(name = "work_item_id", nullable = false, updatable = false)
     var workItemId: Int,
-    @Id
-    @Column(name = "event_id", nullable = false, updatable = false)
-    var eventId: Int,
     @Column(name = "event_type", nullable = false, updatable = false)
     var eventType: String,
     @org.hibernate.annotations.Generated(event = [EventType.INSERT])
@@ -71,4 +64,14 @@ class WorkItemView(
     var lastUpdated: Instant,
     @Column(nullable = false, updatable = false)
     var createdBy: UUID,
+)
+
+@Entity
+@Table(name = "next_work_item_id")
+class WorkItemIdNextId(
+    @Id
+    @Column(name = "board_id", nullable = false, updatable = false)
+    var boardId: UUID,
+    @Column(name = "work_item_id", nullable = false)
+    var workItemId: Int,
 )

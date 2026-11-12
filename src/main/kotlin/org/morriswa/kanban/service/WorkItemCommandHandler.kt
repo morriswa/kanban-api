@@ -5,58 +5,64 @@ import org.morriswa.kanban.dao.WorkItemEventRepo
 import org.morriswa.kanban.dao.WorkItemViewRepo
 import org.morriswa.kanban.entity.WorkItemEvent
 import org.morriswa.kanban.eventsourcedentity.WorkItemEventSourcedEntity
-import org.morriswa.kanban.model.CreateWorkItemPayload
-import org.morriswa.kanban.model.UpdateWorkItemPayload
+import org.morriswa.kanban.model.CreateWorkItemCommand
+import org.morriswa.kanban.model.UpdateWorkItemCommand
 import org.morriswa.kanban.model.toView
+import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Service
 import tools.jackson.databind.ObjectMapper
 import java.util.UUID
 
 @Service
-class WorkItemLifecycleManager(
+class WorkItemCommandHandler(
     private val workItemEvents: WorkItemEventRepo,
     private val workItemViews: WorkItemViewRepo,
+    private val eventStream: WorkItemEventDelivery,
+    private val workItemIds: WorkItemIdService,
     private val objectMapper: ObjectMapper,
 ) {
-    @Transactional
+    private val log = LoggerFactory.getLogger(javaClass)
+
     fun createItem(
         boardId: UUID,
-        request: CreateWorkItemPayload,
+        command: CreateWorkItemCommand,
     ) {
-        val workItemId: Int = workItemEvents.nextWorkItemIdForBoard(boardId)
-        workItemEvents.save(
+        log.debug("Received CreateWorkItemCommand on board: {}", boardId)
+
+        val workItemId = workItemIds.next(boardId)
+        eventStream.deliver(
             WorkItemEvent(
                 boardId = boardId,
                 workItemId = workItemId,
-                eventId = 1,
                 eventType = "TICKET_CREATED",
-                data = objectMapper.valueToTree(request),
+                data = objectMapper.valueToTree(command),
             ),
         )
 
+        log.debug("Begin WorkItemView hydration for workItem: {} on board: {}", workItemId, boardId)
         getWorkItemFromSource(boardId, workItemId)?.let {
             val view = it.applyEvents().toView()
             workItemViews.save(view)
         }
+        log.debug("Hydrated WorkItemView for workItem: {} on board: {}", workItemId, boardId)
     }
 
     @Transactional
     fun updateItem(
         boardId: UUID,
         workItemId: Int,
-        request: UpdateWorkItemPayload,
+        request: UpdateWorkItemCommand,
     ) {
         // TODO agg validation
-        val newEventId = workItemEvents.nextEventId(boardId, workItemId)
         workItemEvents.save(
             WorkItemEvent(
                 boardId = boardId,
                 workItemId = workItemId,
-                eventId = newEventId,
                 eventType = "TICKET_UPDATED",
                 data = objectMapper.valueToTree(request),
             ),
         )
+        log.info("Committed TICKET_UPDATED event")
 
         getWorkItemsFromSource(boardId).forEach { source ->
             val view = source.applyEvents().toView()

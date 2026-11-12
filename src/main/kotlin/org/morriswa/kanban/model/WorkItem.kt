@@ -4,7 +4,7 @@ import org.morriswa.kanban.entity.WorkItemView
 import java.time.Instant
 import java.util.UUID
 
-data class CreateWorkItemPayload(
+data class CreateWorkItemCommand(
     var assignedTo: UUID? = null,
     var status: String = "todo",
     var title: String? = null,
@@ -12,7 +12,7 @@ data class CreateWorkItemPayload(
     var createdBy: UUID,
 )
 
-data class UpdateWorkItemPayload(
+data class UpdateWorkItemCommand(
     var clearFields: List<String> = listOf(),
     var field: String? = null,
     var value: Any? = null,

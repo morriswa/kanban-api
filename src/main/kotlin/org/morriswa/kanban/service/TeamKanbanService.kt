@@ -3,8 +3,8 @@ package org.morriswa.kanban.service
 import org.morriswa.kanban.dao.KanbanBoardRepo
 import org.morriswa.kanban.entity.KanbanBoard
 import org.morriswa.kanban.exception.BadRequestException
-import org.morriswa.kanban.model.CreateWorkItemPayload
-import org.morriswa.kanban.model.UpdateWorkItemPayload
+import org.morriswa.kanban.model.CreateWorkItemCommand
+import org.morriswa.kanban.model.UpdateWorkItemCommand
 import org.morriswa.kanban.model.WorkItem
 import org.morriswa.kanban.model.WorkItemWire
 import org.slf4j.LoggerFactory
@@ -15,7 +15,7 @@ import java.util.UUID
 class TeamKanbanService(
     private val boards: KanbanBoardRepo,
     private val teamService: TeamService,
-    private val workItemLifecycleManager: WorkItemLifecycleManager,
+    private val workItemLifecycleManager: WorkItemCommandHandler,
     private val workItemQuery: WorkItemQuery,
 ) {
     private val log = LoggerFactory.getLogger(javaClass)
@@ -79,7 +79,7 @@ class TeamKanbanService(
 
             workItemLifecycleManager.createItem(
                 board.boardId!!,
-                CreateWorkItemPayload(
+                CreateWorkItemCommand(
                     assignedTo = request.assignedTo,
                     status = request.status ?: "todo",
                     title = request.title,
@@ -119,7 +119,7 @@ class TeamKanbanService(
             workItemLifecycleManager.updateItem(
                 board.boardId!!,
                 workItemId,
-                UpdateWorkItemPayload(field = field, value = message),
+                UpdateWorkItemCommand(field = field, value = message),
             )
         }
     }
