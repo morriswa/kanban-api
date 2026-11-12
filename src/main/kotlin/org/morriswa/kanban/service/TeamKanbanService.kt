@@ -1,5 +1,6 @@
 package org.morriswa.kanban.service
 
+import org.morriswa.kanban.commandhandler.WorkItemCommandHandler
 import org.morriswa.kanban.entity.KanbanBoard
 import org.morriswa.kanban.exception.BadRequestException
 import org.morriswa.kanban.model.CreateWorkItemCommand
@@ -76,9 +77,7 @@ class TeamKanbanService(
             throw BadRequestException("User ID $userId does not exist in team $teamId")
         }
         boards.getByBoardIdAndTeamId(boardId, teamId)?.let { board ->
-
             workItemLifecycleManager.createItem(
-                board.boardId!!,
                 CreateWorkItemCommand(
                     assignedTo = request.assignedTo,
                     status = request.status ?: "todo",
@@ -118,9 +117,12 @@ class TeamKanbanService(
         }
         boards.getByBoardIdAndTeamId(boardId, teamId)?.let { board ->
             workItemLifecycleManager.updateItem(
-                board.boardId!!,
-                workItemId,
-                UpdateWorkItemCommand(field = field, value = message),
+                UpdateWorkItemCommand(
+                    boardId = board.boardId!!,
+                    workItemId = workItemId,
+                    field = field,
+                    value = message,
+                ),
             )
         }
     }

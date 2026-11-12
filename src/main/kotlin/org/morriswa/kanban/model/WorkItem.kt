@@ -25,6 +25,8 @@ data class CreateWorkItemEvent(
 ) : Event
 
 data class UpdateWorkItemCommand(
+    var boardId: UUID,
+    var workItemId: Int,
     var clearFields: List<String> = listOf(),
     var field: String? = null,
     var value: Any? = null,

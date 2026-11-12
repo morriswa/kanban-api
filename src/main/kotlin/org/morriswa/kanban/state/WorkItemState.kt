@@ -3,7 +3,7 @@ package org.morriswa.kanban.state
 import org.morriswa.kanban.events.entity.DomainEvent
 import org.morriswa.kanban.events.entity.EntityState
 import org.morriswa.kanban.model.CreateWorkItemEvent
-import org.morriswa.kanban.model.UpdateWorkItemCommand
+import org.morriswa.kanban.model.UpdateWorkItemEvent
 import org.morriswa.kanban.model.WorkItem
 import tools.jackson.databind.ObjectMapper
 import java.util.UUID
@@ -48,7 +48,7 @@ class WorkItemState(
         entity: WorkItem?,
         event: DomainEvent,
     ): WorkItem {
-        val payload: UpdateWorkItemCommand = objectMapper.treeToValue(event.data, UpdateWorkItemCommand::class.java)
+        val payload: UpdateWorkItemEvent = objectMapper.treeToValue(event.data, UpdateWorkItemEvent::class.java)
         if (entity == null) throw RuntimeException("this should never happen")
         if (payload.clearFields.isNotEmpty()) {
             payload.clearFields.forEach { fieldToClear ->

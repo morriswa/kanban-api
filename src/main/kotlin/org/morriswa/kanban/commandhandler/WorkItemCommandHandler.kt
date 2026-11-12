@@ -1,4 +1,4 @@
-package org.morriswa.kanban.service
+package org.morriswa.kanban.commandhandler
 
 import org.morriswa.kanban.entity.WorkItemStateMap
 import org.morriswa.kanban.events.service.EventDelivery
@@ -10,6 +10,7 @@ import org.morriswa.kanban.model.UpdateWorkItemEvent
 import org.morriswa.kanban.model.toView
 import org.morriswa.kanban.repo.WorkItemStateMapRepo
 import org.morriswa.kanban.repo.WorkItemViewRepo
+import org.morriswa.kanban.service.WorkItemIdService
 import org.morriswa.kanban.state.WorkItemState
 import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Service
@@ -19,7 +20,7 @@ import java.util.UUID
 @Service
 class WorkItemCommandHandler(
     private val workItemViews: WorkItemViewRepo,
-    private val workItemState: WorkItemStateMapRepo,
+    private val workItemStateMap: WorkItemStateMapRepo,
     private val eventStream: EventDelivery,
     private val eventLookup: EventLookupService,
     private val workItemIds: WorkItemIdService,
@@ -27,16 +28,13 @@ class WorkItemCommandHandler(
 ) {
     private val log = LoggerFactory.getLogger(javaClass)
 
-    fun createItem(
-        boardId: UUID,
-        command: CreateWorkItemCommand,
-    ) {
-        log.debug("Received CreateWorkItemCommand on board: {}", boardId)
+    fun createItem(command: CreateWorkItemCommand) {
+        log.debug("Received CreateWorkItemCommand on board: {}", command.boardId)
 
-        val workItemId = workItemIds.next(boardId)
+        val workItemId = workItemIds.next(command.boardId)
         val createWorkItemEvent =
             CreateWorkItemEvent(
-                boardId = boardId,
+                boardId = command.boardId,
                 workItemId = workItemId,
                 assignedTo = command.assignedTo,
                 status = command.status,
@@ -47,23 +45,19 @@ class WorkItemCommandHandler(
         eventStream.deliver(
             "WorkItem",
             "TICKET_CREATED",
-            stateId(boardId, workItemId),
+            stateId(command.boardId, workItemId),
             createWorkItemEvent,
         )
 
-        log.debug("Begin WorkItemView hydration for workItem: {} on board: {}", workItemId, boardId)
-        getWorkItemFromSource(boardId, workItemId)?.let {
+        log.debug("Begin WorkItemView hydration for workItem: {} on board: {}", workItemId, command.boardId)
+        getWorkItemFromSource(command.boardId, workItemId)?.let {
             val view = it.current().toView()
             workItemViews.save(view)
         }
-        log.debug("Hydrated WorkItemView for workItem: {} on board: {}", workItemId, boardId)
+        log.debug("Hydrated WorkItemView for workItem: {} on board: {}", workItemId, command.boardId)
     }
 
-    fun updateItem(
-        boardId: UUID,
-        workItemId: Int,
-        request: UpdateWorkItemCommand,
-    ) {
+    fun updateItem(request: UpdateWorkItemCommand) {
         // TODO command validation
         val event =
             UpdateWorkItemEvent(
@@ -75,23 +69,24 @@ class WorkItemCommandHandler(
             eventDomain = "WorkItem",
             eventType = "TICKET_UPDATED",
             stateId =
-                stateId(boardId, workItemId),
+                stateId(request.boardId, request.workItemId),
             event = event,
         )
-        log.info("Committed TICKET_UPDATED event")
 
-        getWorkItemsFromSource(boardId).forEach { source ->
+        log.debug("Begin WorkItemView hydration for workItem: {} on board: {}", request.workItemId, request.boardId)
+        getWorkItemsFromSource(request.boardId).forEach { source ->
             val view = source.current().toView()
             workItemViews.save(view)
         }
+        log.debug("Hydrated WorkItemView for workItem: {} on board: {}", request.workItemId, request.boardId)
     }
 
     fun stateId(
         boardId: UUID,
         workItemId: Int,
     ): UUID =
-        workItemState.getByBoardIdAndWorkItemId(boardId, workItemId)?.stateId
-            ?: workItemState.save(WorkItemStateMap(boardId = boardId, workItemId = workItemId)).stateId
+        workItemStateMap.getByBoardIdAndWorkItemId(boardId, workItemId)?.stateId
+            ?: workItemStateMap.save(WorkItemStateMap(boardId = boardId, workItemId = workItemId)).stateId
             ?: throw RuntimeException("Failed to create state")
 
     fun getWorkItemFromSource(
@@ -107,7 +102,7 @@ class WorkItemCommandHandler(
     }
 
     private fun getWorkItemsFromSource(boardId: UUID): List<WorkItemState> =
-        workItemState.getAllByBoardId(boardId).map { it.stateId!! }.map { stateId ->
+        workItemStateMap.getAllByBoardId(boardId).map { it.stateId!! }.map { stateId ->
             WorkItemState(objectMapper, eventLookup.getEventLedger("WorkItem", stateId))
         }
 }
