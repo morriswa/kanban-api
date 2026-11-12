@@ -3,15 +3,14 @@ package org.morriswa.kanban.service
 import org.morriswa.kanban.dao.WorkItemStateRepo
 import org.morriswa.kanban.dao.WorkItemViewRepo
 import org.morriswa.kanban.entity.WorkItemStateEntity
-import org.morriswa.kanban.events.entity.DomainEvent
 import org.morriswa.kanban.events.service.EventDelivery
 import org.morriswa.kanban.events.service.EventLookupService
-import org.morriswa.kanban.eventsourcedentity.WorkItemState
 import org.morriswa.kanban.model.CreateWorkItemCommand
 import org.morriswa.kanban.model.CreateWorkItemEvent
 import org.morriswa.kanban.model.UpdateWorkItemCommand
 import org.morriswa.kanban.model.UpdateWorkItemEvent
 import org.morriswa.kanban.model.toView
+import org.morriswa.kanban.state.WorkItemState
 import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Service
 import tools.jackson.databind.ObjectMapper
@@ -19,7 +18,6 @@ import java.util.UUID
 
 @Service
 class WorkItemCommandHandler(
-//    private val workItemEvents: WorkItemEventRepo,
     private val workItemViews: WorkItemViewRepo,
     private val workItemState: WorkItemStateRepo,
     private val eventStream: EventDelivery,

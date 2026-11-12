@@ -1,11 +1,11 @@
-package org.morriswa.kanban.eventsourcedentity
+package org.morriswa.kanban.events.entity
 
-interface EventSourcedEntityState<T, V> {
-    val events: List<V>
+interface EntityState<T> {
+    val events: List<DomainEvent>
 
     fun applyEvent(
         entity: T?,
-        event: V,
+        event: DomainEvent,
     ): T
 
     fun current(): T {

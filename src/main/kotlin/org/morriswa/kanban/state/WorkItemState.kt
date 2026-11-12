@@ -1,6 +1,7 @@
-package org.morriswa.kanban.eventsourcedentity
+package org.morriswa.kanban.state
 
 import org.morriswa.kanban.events.entity.DomainEvent
+import org.morriswa.kanban.events.entity.EntityState
 import org.morriswa.kanban.model.CreateWorkItemEvent
 import org.morriswa.kanban.model.UpdateWorkItemCommand
 import org.morriswa.kanban.model.WorkItem
@@ -10,7 +11,7 @@ import java.util.UUID
 class WorkItemState(
     val objectMapper: ObjectMapper,
     override val events: List<DomainEvent>,
-) : EventSourcedEntityState<WorkItem, DomainEvent> {
+) : EntityState<WorkItem> {
     override fun applyEvent(
         entity: WorkItem?,
         event: DomainEvent,
