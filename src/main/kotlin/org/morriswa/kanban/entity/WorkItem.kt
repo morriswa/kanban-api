@@ -37,9 +37,9 @@ class WorkItemView(
     @Column(nullable = false, updatable = false)
     var dateCreated: Instant,
     @Column(nullable = false, updatable = false)
-    var lastUpdated: Instant,
-    @Column(nullable = false, updatable = false)
     var createdBy: UUID,
+    @Column(nullable = false)
+    var lastUpdated: Instant,
 )
 
 @Entity
