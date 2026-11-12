@@ -3,7 +3,6 @@ package org.morriswa.kanban.service
 import jakarta.transaction.Transactional
 import org.morriswa.kanban.commandhandler.WorkItemCommandHandler
 import org.morriswa.kanban.entity.KanbanBoard
-import org.morriswa.kanban.entity.WorkItemEntity
 import org.morriswa.kanban.exception.ForbiddenRequestException
 import org.morriswa.kanban.model.CreateWorkItemCommand
 import org.morriswa.kanban.model.UpdateWorkItemCommand
@@ -147,7 +146,7 @@ class KanbanService(
             throw ForbiddenRequestException("not your board")
         }
         return kanbanBoards.getByBoardId(boardId)?.let { kanbanBoard ->
-            val field = kanbanBoard::class.memberProperties.firstOrNull { it.name == field } as? KMutableProperty<WorkItemEntity>
+            val field = kanbanBoard::class.memberProperties.firstOrNull { it.name == field } as? KMutableProperty<KanbanBoard>
             if (field?.setter == null) {
                 throw RuntimeException("for some reason we couldnt find or access the field $field")
             }
