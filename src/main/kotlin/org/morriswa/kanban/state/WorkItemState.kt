@@ -50,6 +50,7 @@ class WorkItemState(
     ): WorkItem {
         val payload: UpdateWorkItemEvent = objectMapper.treeToValue(event.data, UpdateWorkItemEvent::class.java)
         if (entity == null) throw RuntimeException("this should never happen")
+        entity.lastUpdated = event.dateCommitted!!
         if (payload.clearFields.isNotEmpty()) {
             payload.clearFields.forEach { fieldToClear ->
                 when (fieldToClear) {
