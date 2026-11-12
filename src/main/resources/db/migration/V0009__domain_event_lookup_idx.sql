@@ -1,0 +1,1 @@
+create index domain_event_lookup_idx on domain_event(event_domain, state_id, date_committed);
