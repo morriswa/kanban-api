@@ -5,7 +5,6 @@ import jakarta.persistence.Entity
 import jakarta.persistence.Id
 import jakarta.persistence.IdClass
 import jakarta.persistence.Table
-import jakarta.persistence.Version
 import org.hibernate.annotations.Generated
 import org.hibernate.generator.EventType
 import java.io.Serializable
