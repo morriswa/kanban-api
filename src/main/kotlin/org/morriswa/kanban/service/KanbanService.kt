@@ -1,6 +1,5 @@
 package org.morriswa.kanban.service
 
-import jakarta.transaction.Transactional
 import org.morriswa.kanban.commandhandler.WorkItemCommandHandler
 import org.morriswa.kanban.entity.KanbanBoard
 import org.morriswa.kanban.exception.ForbiddenRequestException
@@ -8,9 +7,7 @@ import org.morriswa.kanban.model.CreateWorkItemCommand
 import org.morriswa.kanban.model.UpdateWorkItemCommand
 import org.morriswa.kanban.model.WorkItem
 import org.morriswa.kanban.model.WorkItemWire
-import org.morriswa.kanban.model.toWire
 import org.morriswa.kanban.repo.KanbanBoardRepo
-import org.morriswa.kanban.repo.WorkItemViewRepo
 import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Service
 import java.util.UUID
@@ -21,7 +18,7 @@ import kotlin.reflect.full.memberProperties
 class KanbanService(
     private val kanbanBoards: KanbanBoardRepo,
     private val workItemCommandHandler: WorkItemCommandHandler,
-    private val workItemView: WorkItemViewRepo,
+    private val workItemQuery: WorkItemQuery,
 ) {
     private val log = LoggerFactory.getLogger(this.javaClass)
 
@@ -43,7 +40,6 @@ class KanbanService(
         return resolvedBoard?.userId == userId
     }
 
-    @Transactional
     fun createWorkItem(
         userId: UUID,
         boardId: UUID,
@@ -71,7 +67,7 @@ class KanbanService(
         if (!userOwnsBoard(userId, boardId)) {
             throw ForbiddenRequestException("not your board")
         }
-        return workItemView.getAllByBoardId(boardId).map { it.toWire() }
+        return workItemQuery.getWorkItems(boardId)
     }
 
     fun getWorkItem(
@@ -82,7 +78,7 @@ class KanbanService(
         if (!userOwnsBoard(userId, boardId)) {
             throw ForbiddenRequestException("not your board")
         }
-        return workItemView.getByBoardIdAndWorkItemId(boardId, workItemId)?.toWire()
+        return workItemQuery.getWorkItem(boardId, workItemId)
     }
 
     fun getKanbanBoard(
@@ -119,7 +115,6 @@ class KanbanService(
         )
     }
 
-    @Transactional
     fun deleteBoard(
         userId: UUID,
         boardId: UUID,
