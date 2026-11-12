@@ -15,5 +15,10 @@ class WorkItemQuery(
         workItemId: Int,
     ): WorkItem? = workItemViews.getByBoardIdAndWorkItemId(boardId, workItemId)?.toWire()
 
-    fun getWorkItems(boardId: UUID): List<WorkItem> = workItemViews.getAllByBoardId(boardId).map { it.toWire() }
+    fun getWorkItems(boardId: UUID): List<WorkItem> =
+        workItemViews
+            .getAllByBoardId(boardId)
+            .map {
+                it.toWire()
+            }.sortedByDescending { it.lastUpdated }
 }
