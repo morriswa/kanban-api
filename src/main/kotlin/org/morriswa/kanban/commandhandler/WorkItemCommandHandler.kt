@@ -1,7 +1,10 @@
 package org.morriswa.kanban.commandhandler
 
 import jakarta.transaction.Transactional
+import org.morriswa.kanban.entity.WorkItemId
 import org.morriswa.kanban.entity.WorkItemStateMap
+import org.morriswa.kanban.entity.WorkItemView
+import org.morriswa.kanban.events.model.CommandHandler
 import org.morriswa.kanban.events.service.EventDelivery
 import org.morriswa.kanban.events.service.EventLookupService
 import org.morriswa.kanban.model.CreateWorkItemCommand
@@ -26,14 +29,14 @@ class WorkItemCommandHandler(
     private val eventLookup: EventLookupService,
     private val workItemIds: WorkItemIdService,
     private val objectMapper: ObjectMapper,
-) {
+) : CommandHandler<WorkItemState, WorkItemId> {
     private val log = LoggerFactory.getLogger(javaClass)
 
     @Transactional
     fun createItem(command: CreateWorkItemCommand) {
         log.debug("Received CreateWorkItemCommand on board: {}", command.boardId)
         val workItemId = workItemIds.next(command.boardId)
-        withWorkItemLock(command.boardId, workItemId) { stateId ->
+        withLock(WorkItemId(command.boardId, workItemId)) { stateId ->
             val event =
                 CreateWorkItemEvent(
                     boardId = command.boardId,
@@ -50,13 +53,13 @@ class WorkItemCommandHandler(
                 stateId,
                 event,
             )
-            hydrateWorkItemView(event.boardId, event.workItemId)
+            hydrateView(WorkItemId(event.boardId, event.workItemId))
         }
     }
 
     @Transactional
     fun updateItem(request: UpdateWorkItemCommand) {
-        withWorkItemLock(request.boardId, request.workItemId) { stateId ->
+        withLock(WorkItemId(request.boardId, request.workItemId)) { stateId ->
             // TODO command validation
             val event =
                 UpdateWorkItemEvent(
@@ -70,52 +73,43 @@ class WorkItemCommandHandler(
                 stateId = stateId,
                 event = event,
             )
-            hydrateWorkItemView(request.boardId, request.workItemId)
+            hydrateView(WorkItemId(request.boardId, request.workItemId))
         }
     }
 
-    fun hydrateWorkItemView(
-        boardId: UUID,
-        workItemId: Int,
-    ) {
-        log.debug("Begin WorkItemView hydration for workItem: {} on board: {}", workItemId, boardId)
-        getWorkItemFromSource(boardId, workItemId)?.let { source ->
-            val view = source.current().toView()
-            workItemViews.save(view)
+    fun hydrateView(id: WorkItemId): WorkItemView? {
+        log.debug("Begin WorkItemView hydration for workItem: {} on board: {}", id.workItemId, id.boardId)
+        return withState(id)?.let { state ->
+            val view = state.current().toView()
+            val hydratedView = workItemViews.save(view)
+            log.info("Hydrated WorkItemView for workItem: {} on board: {}", id.workItemId, id.boardId)
+            return hydratedView
         }
-        log.info("Hydrated WorkItemView for workItem: {} on board: {}", workItemId, boardId)
     }
 
-    private fun <T> withWorkItemLock(
-        boardId: UUID,
-        workItemId: Int,
+    override fun <T> withLock(
+        id: WorkItemId,
         execute: (UUID) -> T,
-    ): T? {
+    ): T {
         val stateId =
-            workItemStateMap.lock(boardId, workItemId) ?: run {
-                workItemStateMap.save(WorkItemStateMap(boardId = boardId, workItemId = workItemId))
-                workItemStateMap.lock(boardId, workItemId) ?: throw RuntimeException("Failed to acquire lock")
+            workItemStateMap.lock(id.boardId, id.workItemId) ?: run {
+                workItemStateMap.save(WorkItemStateMap(boardId = id.boardId, workItemId = id.workItemId))
+                workItemStateMap.lock(id.boardId, id.workItemId) ?: throw RuntimeException("Failed to acquire lock")
             }
         val returnable = execute(stateId)
         workItemStateMap.unlock(stateId)
         return returnable
     }
 
-    private fun withStateId(
-        boardId: UUID,
-        workItemId: Int,
-    ): UUID? =
-        workItemStateMap.getByBoardIdAndWorkItemId(boardId, workItemId)?.stateId
+    override fun withStateId(id: WorkItemId): UUID? =
+        workItemStateMap.getByBoardIdAndWorkItemId(id.boardId, id.workItemId)?.stateId
             ?: run {
-                workItemStateMap.save(WorkItemStateMap(boardId = boardId, workItemId = workItemId))
-                return workItemStateMap.getByBoardIdAndWorkItemId(boardId, workItemId)?.stateId
+                workItemStateMap.save(WorkItemStateMap(boardId = id.boardId, workItemId = id.workItemId))
+                return workItemStateMap.getByBoardIdAndWorkItemId(id.boardId, id.workItemId)?.stateId
             }
 
-    private fun getWorkItemFromSource(
-        boardId: UUID,
-        workItemId: Int,
-    ): WorkItemState? =
-        withStateId(boardId, workItemId)?.let { stateId ->
+    override fun withState(id: WorkItemId): WorkItemState? =
+        withStateId(id)?.let { stateId ->
             val workItemEvents =
                 eventLookup.getEventLedger("WorkItem", stateId)
             if (workItemEvents.isEmpty()) {

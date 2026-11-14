@@ -1,6 +1,7 @@
 package org.morriswa.kanban.entity
 
 import jakarta.persistence.Column
+import jakarta.persistence.Embeddable
 import jakarta.persistence.Entity
 import jakarta.persistence.Id
 import jakarta.persistence.IdClass
@@ -11,9 +12,10 @@ import java.io.Serializable
 import java.time.Instant
 import java.util.UUID
 
+@Embeddable
 data class WorkItemId(
-    val boardId: UUID? = null,
-    val workItemId: Int? = null,
+    var boardId: UUID,
+    var workItemId: Int,
 ) : Serializable
 
 @Entity
