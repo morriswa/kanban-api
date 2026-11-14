@@ -11,15 +11,14 @@ class WorkItemIdService(
     private val workItemIdNextIdRepo: WorkItemIdNextIdRepo,
 ) {
     @Transactional
-    fun next(boardId: UUID): Int {
-        return workItemIdNextIdRepo.getByBoardId(boardId)?.let {
+    fun next(boardId: UUID): Int =
+        workItemIdNextIdRepo.getByBoardId(boardId)?.let {
             val id = it.workItemId
             it.workItemId++
             workItemIdNextIdRepo.save(it)
-            return@let id
+            id
         } ?: run {
             workItemIdNextIdRepo.save(WorkItemIdNextId(boardId, 1))
-            return next(boardId)
+            next(boardId)
         }
-    }
 }
