@@ -3,10 +3,10 @@ package org.morriswa.kanban.commandhandler
 import jakarta.transaction.Transactional
 import org.morriswa.kanban.entity.WorkItemId
 import org.morriswa.kanban.entity.WorkItemStateMap
-import org.morriswa.kanban.entity.WorkItemView
 import org.morriswa.kanban.events.model.CommandHandler
 import org.morriswa.kanban.events.service.EventDelivery
 import org.morriswa.kanban.events.service.EventLookupService
+import org.morriswa.kanban.exception.BadRequestException
 import org.morriswa.kanban.model.CreateWorkItemCommand
 import org.morriswa.kanban.model.CreateWorkItemEvent
 import org.morriswa.kanban.model.UpdateWorkItemCommand
@@ -37,6 +37,10 @@ class WorkItemCommandHandler(
         log.debug("Received CreateWorkItemCommand on board: {}", command.boardId)
         val workItemId = workItemIds.next(command.boardId)
         withLock(WorkItemId(command.boardId, workItemId)) { stateId ->
+            val state = getState(stateId)
+            if (state != null) {
+                throw BadRequestException("bruh this work item already exists")
+            }
             val event =
                 CreateWorkItemEvent(
                     boardId = command.boardId,
@@ -47,43 +51,39 @@ class WorkItemCommandHandler(
                     description = command.description,
                     createdBy = command.createdBy,
                 )
-            eventStream.deliver(
-                "WorkItem",
-                "TICKET_CREATED",
-                stateId,
-                event,
-            )
-            hydrateView(WorkItemId(event.boardId, event.workItemId))
+            val committedEvent =
+                eventStream.deliver(
+                    "WorkItem",
+                    "TICKET_CREATED",
+                    stateId,
+                    event,
+                )
+            val newItemCurrentState = WorkItemState(objectMapper, mutableListOf(committedEvent)).current()
+            workItemViews.save(newItemCurrentState.toView())
+            log.info("Hydrated WorkItemView for workItem: {} on board: {}", newItemCurrentState.workItemId, newItemCurrentState.boardId)
         }
     }
 
     @Transactional
     fun updateItem(request: UpdateWorkItemCommand) {
         withLock(WorkItemId(request.boardId, request.workItemId)) { stateId ->
-            // TODO command validation
+            val state = getState(stateId)
             val event =
                 UpdateWorkItemEvent(
                     clearFields = request.clearFields,
                     field = request.field,
                     value = request.value,
                 )
-            eventStream.deliver(
-                eventDomain = "WorkItem",
-                eventType = "TICKET_UPDATED",
-                stateId = stateId,
-                event = event,
-            )
-            hydrateView(WorkItemId(request.boardId, request.workItemId))
-        }
-    }
-
-    fun hydrateView(id: WorkItemId): WorkItemView? {
-        log.debug("Begin WorkItemView hydration for workItem: {} on board: {}", id.workItemId, id.boardId)
-        return withState(id)?.let { state ->
-            val view = state.current().toView()
-            val hydratedView = workItemViews.save(view)
-            log.info("Hydrated WorkItemView for workItem: {} on board: {}", id.workItemId, id.boardId)
-            return hydratedView
+            val committedEvent =
+                eventStream.deliver(
+                    eventDomain = "WorkItem",
+                    eventType = "TICKET_UPDATED",
+                    stateId = stateId,
+                    event = event,
+                )
+            state?.applyEvent(committedEvent)?.let {
+                workItemViews.save(it.current().toView())
+            }
         }
     }
 
@@ -101,20 +101,19 @@ class WorkItemCommandHandler(
         return returnable
     }
 
-    override fun withStateId(id: WorkItemId): UUID? =
+    override fun getStateId(id: WorkItemId): UUID? =
         workItemStateMap.getByBoardIdAndWorkItemId(id.boardId, id.workItemId)?.stateId
             ?: run {
                 workItemStateMap.save(WorkItemStateMap(boardId = id.boardId, workItemId = id.workItemId))
                 return workItemStateMap.getByBoardIdAndWorkItemId(id.boardId, id.workItemId)?.stateId
             }
 
-    override fun withState(id: WorkItemId): WorkItemState? =
-        withStateId(id)?.let { stateId ->
-            val workItemEvents =
-                eventLookup.getEventLedger("WorkItem", stateId)
-            if (workItemEvents.isEmpty()) {
-                return null
-            }
-            return WorkItemState(objectMapper, workItemEvents)
+    override fun getState(stateId: UUID): WorkItemState? {
+        val workItemEvents =
+            eventLookup.getEventLedger("WorkItem", stateId)
+        if (workItemEvents.isEmpty()) {
+            return null
         }
+        return WorkItemState(objectMapper, workItemEvents.toMutableList())
+    }
 }

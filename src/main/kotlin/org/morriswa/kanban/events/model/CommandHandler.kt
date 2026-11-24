@@ -8,7 +8,9 @@ interface CommandHandler<S, T> {
         execute: (UUID) -> R,
     ): R
 
-    fun withState(id: T): S?
+    fun getState(stateId: UUID): S?
 
-    fun withStateId(id: T): UUID?
+    fun getStateId(id: T): UUID?
+
+    fun getState(id: T): S? = getStateId(id)?. let { getState(it) }
 }

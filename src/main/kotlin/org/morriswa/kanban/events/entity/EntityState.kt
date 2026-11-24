@@ -4,7 +4,7 @@ interface EntityState<T> {
     val events: List<DomainEvent>
     var entityState: T?
 
-    fun applyEvent(event: DomainEvent)
+    fun applyEvent(event: DomainEvent): EntityState<T>
 
     fun current(): T {
         for (eventInOrder in events) {

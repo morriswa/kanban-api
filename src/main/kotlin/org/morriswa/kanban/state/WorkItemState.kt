@@ -10,10 +10,10 @@ import java.util.UUID
 
 class WorkItemState(
     val objectMapper: ObjectMapper,
-    override val events: List<DomainEvent>,
+    override val events: MutableList<DomainEvent>,
     override var entityState: WorkItem? = null,
 ) : EntityState<WorkItem> {
-    override fun applyEvent(event: DomainEvent) {
+    override fun applyEvent(event: DomainEvent): WorkItemState {
         when (event.eventType) {
             "TICKET_CREATED" -> {
                 handleTicketCreatedEvent(event)
@@ -27,6 +27,8 @@ class WorkItemState(
                 throw IllegalArgumentException(event.eventType)
             }
         }
+        events.add(event)
+        return this
     }
 
     fun handleTicketCreatedEvent(event: DomainEvent) {
