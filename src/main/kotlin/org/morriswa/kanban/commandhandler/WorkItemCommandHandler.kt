@@ -58,7 +58,7 @@ class WorkItemCommandHandler(
                     stateId,
                     event,
                 )
-            val newItemCurrentState = WorkItemState(objectMapper, mutableListOf(committedEvent)).current()
+            val newItemCurrentState = WorkItemState(objectMapper, listOf(committedEvent)).current()
             workItemViews.save(newItemCurrentState.toView())
             log.info("Hydrated WorkItemView for workItem: {} on board: {}", newItemCurrentState.workItemId, newItemCurrentState.boardId)
         }
@@ -82,7 +82,9 @@ class WorkItemCommandHandler(
                     event = event,
                 )
             state?.applyEvent(committedEvent)?.let {
-                workItemViews.save(it.current().toView())
+                val currentState = it.current()
+                workItemViews.save(currentState.toView())
+                log.info("Hydrated WorkItemView for workItem: {} on board: {}", currentState.workItemId, currentState.boardId)
             }
         }
     }
