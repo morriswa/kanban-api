@@ -1,11 +1,9 @@
 package org.morriswa.kanban.workitem
 
 import jakarta.transaction.Transactional
-import org.morriswa.eventsourcing.model.TransactionalCommandHandler
 import org.morriswa.eventsourcing.service.EventDelivery
 import org.morriswa.eventsourcing.service.EventLookupService
-import org.morriswa.kanban.entity.WorkItemId
-import org.morriswa.kanban.entity.WorkItemStateMap
+import org.morriswa.eventsourcing.stereotype.TransactionalCommandHandler
 import org.morriswa.kanban.exception.BadRequestException
 import org.morriswa.kanban.model.CreateWorkItemCommand
 import org.morriswa.kanban.model.CreateWorkItemEvent

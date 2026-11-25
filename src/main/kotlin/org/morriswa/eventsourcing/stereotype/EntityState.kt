@@ -1,5 +1,6 @@
-package org.morriswa.eventsourcing.entity
+package org.morriswa.eventsourcing.stereotype
 
+import org.morriswa.eventsourcing.entity.DomainEvent
 import tools.jackson.databind.ObjectMapper
 
 abstract class EntityState<T : Any>(

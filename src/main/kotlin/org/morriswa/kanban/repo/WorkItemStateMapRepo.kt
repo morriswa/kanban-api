@@ -1,7 +1,7 @@
 package org.morriswa.kanban.repo
 
 import jakarta.persistence.LockModeType
-import org.morriswa.kanban.entity.WorkItemStateMap
+import org.morriswa.kanban.workitem.WorkItemStateMap
 import org.springframework.data.jpa.repository.Lock
 import org.springframework.data.jpa.repository.Modifying
 import org.springframework.data.jpa.repository.Query

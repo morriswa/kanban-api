@@ -1,4 +1,4 @@
-package org.morriswa.eventsourcing.model
+package org.morriswa.eventsourcing.stereotype
 
 import java.util.UUID
 

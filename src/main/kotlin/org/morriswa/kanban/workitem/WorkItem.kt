@@ -1,4 +1,4 @@
-package org.morriswa.kanban.entity
+package org.morriswa.kanban.workitem
 
 import jakarta.persistence.Column
 import jakarta.persistence.Embeddable
