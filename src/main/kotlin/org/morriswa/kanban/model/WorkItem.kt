@@ -69,16 +69,3 @@ fun WorkItemView.toWire(): WorkItem =
         createdBy = createdBy,
         lastUpdated = lastUpdated,
     )
-
-fun WorkItem.toView(): WorkItemView =
-    WorkItemView(
-        boardId = boardId,
-        workItemId = workItemId,
-        status = status,
-        title = title,
-        description = description,
-        assignedTo = assignedTo,
-        dateCreated = dateCreated,
-        createdBy = createdBy,
-        lastUpdated = lastUpdated,
-    )

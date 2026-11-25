@@ -11,7 +11,6 @@ import org.morriswa.kanban.model.CreateWorkItemCommand
 import org.morriswa.kanban.model.CreateWorkItemEvent
 import org.morriswa.kanban.model.UpdateWorkItemCommand
 import org.morriswa.kanban.model.UpdateWorkItemEvent
-import org.morriswa.kanban.model.toView
 import org.morriswa.kanban.repo.WorkItemStateMapRepo
 import org.morriswa.kanban.repo.WorkItemViewRepo
 import org.morriswa.kanban.service.WorkItemIdService
@@ -58,16 +57,16 @@ class WorkItemCommandHandler(
                     stateId,
                     event,
                 )
-            val newItemCurrentState = WorkItemState(objectMapper, listOf(committedEvent)).getCurrentState()
-            workItemViews.save(newItemCurrentState.toView())
-            log.info("Hydrated WorkItemView for workItem: {} on board: {}", newItemCurrentState.workItemId, newItemCurrentState.boardId)
+            val newItemView = WorkItemState(objectMapper, listOf(committedEvent)).toView()
+            workItemViews.save(newItemView)
+            log.info("Hydrated WorkItemView for workItem: {} on board: {}", newItemView.workItemId, newItemView.boardId)
         }
     }
 
     @Transactional
     fun updateItem(request: UpdateWorkItemCommand) {
         withLock(WorkItemId(request.boardId, request.workItemId)) { stateId ->
-            val state = getState(stateId)
+            val state: WorkItemState? = getState(stateId)
             val event =
                 UpdateWorkItemEvent(
                     clearFields = request.clearFields,
@@ -82,9 +81,9 @@ class WorkItemCommandHandler(
                     event = event,
                 )
             state?.evolve(committedEvent)?.let {
-                val currentState = it.getCurrentState()
-                workItemViews.save(currentState.toView())
-                log.info("Hydrated WorkItemView for workItem: {} on board: {}", currentState.workItemId, currentState.boardId)
+                val updatedView = (it as WorkItemState).toView()
+                workItemViews.save(updatedView)
+                log.info("Hydrated WorkItemView for workItem: {} on board: {}", updatedView.workItemId, updatedView.boardId)
             }
         }
     }

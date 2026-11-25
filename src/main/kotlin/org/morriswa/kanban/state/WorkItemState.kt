@@ -2,6 +2,7 @@ package org.morriswa.kanban.state
 
 import org.morriswa.eventsourcing.entity.DomainEvent
 import org.morriswa.eventsourcing.entity.EntityState
+import org.morriswa.kanban.entity.WorkItemView
 import org.morriswa.kanban.model.CreateWorkItemEvent
 import org.morriswa.kanban.model.UpdateWorkItemEvent
 import org.morriswa.kanban.model.WorkItem
@@ -34,6 +35,19 @@ class WorkItemState(
             events.toMutableList().also {
                 it.addLast(event)
             },
+        )
+
+    fun toView(): WorkItemView =
+        WorkItemView(
+            boardId = entityState.boardId,
+            workItemId = entityState.workItemId,
+            status = entityState.status,
+            title = entityState.title,
+            description = entityState.description,
+            assignedTo = entityState.assignedTo,
+            dateCreated = entityState.dateCreated,
+            createdBy = entityState.createdBy,
+            lastUpdated = entityState.lastUpdated,
         )
 
     fun handleTicketCreatedEvent(event: DomainEvent) {

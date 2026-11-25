@@ -6,7 +6,7 @@ abstract class EntityState<T : Any>(
     val objectMapper: ObjectMapper,
     val events: List<DomainEvent>,
 ) {
-    lateinit var entityState: T
+    protected lateinit var entityState: T
 
     abstract fun applyEvent(event: DomainEvent)
 
