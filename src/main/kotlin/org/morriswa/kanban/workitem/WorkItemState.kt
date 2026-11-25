@@ -1,4 +1,4 @@
-package org.morriswa.kanban.state
+package org.morriswa.kanban.workitem
 
 import org.morriswa.eventsourcing.entity.DomainEvent
 import org.morriswa.eventsourcing.entity.EntityState

@@ -1,4 +1,4 @@
-package org.morriswa.kanban.service
+package org.morriswa.kanban.workitem
 
 import org.morriswa.kanban.model.WorkItem
 import org.morriswa.kanban.model.toWire

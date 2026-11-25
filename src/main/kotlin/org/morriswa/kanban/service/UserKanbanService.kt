@@ -1,6 +1,5 @@
 package org.morriswa.kanban.service
 
-import org.morriswa.kanban.commandhandler.WorkItemCommandHandler
 import org.morriswa.kanban.entity.KanbanBoard
 import org.morriswa.kanban.exception.ForbiddenRequestException
 import org.morriswa.kanban.model.CreateWorkItemCommand
@@ -8,6 +7,8 @@ import org.morriswa.kanban.model.CreateWorkItemRequest
 import org.morriswa.kanban.model.UpdateWorkItemCommand
 import org.morriswa.kanban.model.WorkItem
 import org.morriswa.kanban.repo.KanbanBoardRepo
+import org.morriswa.kanban.workitem.WorkItemQuery
+import org.morriswa.kanban.workitem.WorkItemTransactionalCommandHandler
 import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Service
 import java.util.UUID
@@ -17,7 +18,7 @@ import kotlin.reflect.full.memberProperties
 @Service
 class UserKanbanService(
     private val kanbanBoards: KanbanBoardRepo,
-    private val workItemCommandHandler: WorkItemCommandHandler,
+    private val workItemTransactionalCommandHandler: WorkItemTransactionalCommandHandler,
     private val workItemQuery: WorkItemQuery,
 ) {
     private val log = LoggerFactory.getLogger(this.javaClass)
@@ -48,7 +49,7 @@ class UserKanbanService(
         if (!userOwnsBoard(userId, boardId)) {
             throw ForbiddenRequestException("not your board")
         }
-        workItemCommandHandler.createItem(
+        workItemTransactionalCommandHandler.createItem(
             CreateWorkItemCommand(
                 assignedTo = request.assignedTo,
                 status = request.status ?: "todo",
@@ -105,7 +106,7 @@ class UserKanbanService(
         if (!userOwnsBoard(userId, boardId)) {
             throw ForbiddenRequestException("not your board")
         }
-        workItemCommandHandler.updateItem(
+        workItemTransactionalCommandHandler.updateItem(
             UpdateWorkItemCommand(
                 boardId = boardId,
                 workItemId = workItemId,

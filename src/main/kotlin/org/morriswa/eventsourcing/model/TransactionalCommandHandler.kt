@@ -2,7 +2,7 @@ package org.morriswa.eventsourcing.model
 
 import java.util.UUID
 
-interface CommandHandler<S, T> {
+interface TransactionalCommandHandler<S, T> {
     fun <R> withLock(
         id: T,
         execute: (UUID) -> R,

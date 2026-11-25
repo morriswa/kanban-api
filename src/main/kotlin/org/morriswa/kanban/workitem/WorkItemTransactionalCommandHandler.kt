@@ -1,7 +1,7 @@
-package org.morriswa.kanban.commandhandler
+package org.morriswa.kanban.workitem
 
 import jakarta.transaction.Transactional
-import org.morriswa.eventsourcing.model.CommandHandler
+import org.morriswa.eventsourcing.model.TransactionalCommandHandler
 import org.morriswa.eventsourcing.service.EventDelivery
 import org.morriswa.eventsourcing.service.EventLookupService
 import org.morriswa.kanban.entity.WorkItemId
@@ -13,22 +13,20 @@ import org.morriswa.kanban.model.UpdateWorkItemCommand
 import org.morriswa.kanban.model.UpdateWorkItemEvent
 import org.morriswa.kanban.repo.WorkItemStateMapRepo
 import org.morriswa.kanban.repo.WorkItemViewRepo
-import org.morriswa.kanban.service.WorkItemIdService
-import org.morriswa.kanban.state.WorkItemState
 import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Service
 import tools.jackson.databind.ObjectMapper
 import java.util.UUID
 
 @Service
-class WorkItemCommandHandler(
+class WorkItemTransactionalCommandHandler(
     private val workItemViews: WorkItemViewRepo,
     private val workItemStateMap: WorkItemStateMapRepo,
     private val eventStream: EventDelivery,
     private val eventLookup: EventLookupService,
     private val workItemIds: WorkItemIdService,
     private val objectMapper: ObjectMapper,
-) : CommandHandler<WorkItemState, WorkItemId> {
+) : TransactionalCommandHandler<WorkItemState, WorkItemId> {
     private val log = LoggerFactory.getLogger(javaClass)
 
     @Transactional

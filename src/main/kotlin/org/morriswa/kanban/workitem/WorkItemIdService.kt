@@ -1,4 +1,4 @@
-package org.morriswa.kanban.service
+package org.morriswa.kanban.workitem
 
 import jakarta.transaction.Transactional
 import org.morriswa.kanban.entity.WorkItemIdNextId

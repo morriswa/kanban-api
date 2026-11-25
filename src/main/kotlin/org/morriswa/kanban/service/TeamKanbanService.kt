@@ -1,6 +1,5 @@
 package org.morriswa.kanban.service
 
-import org.morriswa.kanban.commandhandler.WorkItemCommandHandler
 import org.morriswa.kanban.entity.KanbanBoard
 import org.morriswa.kanban.exception.BadRequestException
 import org.morriswa.kanban.model.CreateWorkItemCommand
@@ -8,6 +7,8 @@ import org.morriswa.kanban.model.CreateWorkItemRequest
 import org.morriswa.kanban.model.UpdateWorkItemCommand
 import org.morriswa.kanban.model.WorkItem
 import org.morriswa.kanban.repo.KanbanBoardRepo
+import org.morriswa.kanban.workitem.WorkItemQuery
+import org.morriswa.kanban.workitem.WorkItemTransactionalCommandHandler
 import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Service
 import java.util.UUID
@@ -16,7 +17,7 @@ import java.util.UUID
 class TeamKanbanService(
     private val boards: KanbanBoardRepo,
     private val teamService: TeamService,
-    private val workItemLifecycleManager: WorkItemCommandHandler,
+    private val workItemLifecycleManager: WorkItemTransactionalCommandHandler,
     private val workItemQuery: WorkItemQuery,
 ) {
     private val log = LoggerFactory.getLogger(javaClass)
