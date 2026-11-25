@@ -1,6 +1,6 @@
-package org.morriswa.kanban.events.repo
+package org.morriswa.eventsourcing.repo
 
-import org.morriswa.kanban.events.entity.DomainEvent
+import org.morriswa.eventsourcing.entity.DomainEvent
 import org.springframework.data.repository.CrudRepository
 import java.util.UUID
 

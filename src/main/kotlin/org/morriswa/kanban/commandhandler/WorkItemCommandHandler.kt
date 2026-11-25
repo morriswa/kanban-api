@@ -3,9 +3,9 @@ package org.morriswa.kanban.commandhandler
 import jakarta.transaction.Transactional
 import org.morriswa.kanban.entity.WorkItemId
 import org.morriswa.kanban.entity.WorkItemStateMap
-import org.morriswa.kanban.events.model.CommandHandler
-import org.morriswa.kanban.events.service.EventDelivery
-import org.morriswa.kanban.events.service.EventLookupService
+import org.morriswa.eventsourcing.model.CommandHandler
+import org.morriswa.eventsourcing.service.EventDelivery
+import org.morriswa.eventsourcing.service.EventLookupService
 import org.morriswa.kanban.exception.BadRequestException
 import org.morriswa.kanban.model.CreateWorkItemCommand
 import org.morriswa.kanban.model.CreateWorkItemEvent
@@ -58,7 +58,7 @@ class WorkItemCommandHandler(
                     stateId,
                     event,
                 )
-            val newItemCurrentState = WorkItemState(objectMapper, listOf(committedEvent)).current()
+            val newItemCurrentState = WorkItemState(objectMapper, listOf(committedEvent)).getCurrentState()
             workItemViews.save(newItemCurrentState.toView())
             log.info("Hydrated WorkItemView for workItem: {} on board: {}", newItemCurrentState.workItemId, newItemCurrentState.boardId)
         }
@@ -81,8 +81,8 @@ class WorkItemCommandHandler(
                     stateId = stateId,
                     event = event,
                 )
-            state?.applyEvent(committedEvent)?.let {
-                val currentState = it.current()
+            state?.evolve(committedEvent)?.let {
+                val currentState = it.getCurrentState()
                 workItemViews.save(currentState.toView())
                 log.info("Hydrated WorkItemView for workItem: {} on board: {}", currentState.workItemId, currentState.boardId)
             }

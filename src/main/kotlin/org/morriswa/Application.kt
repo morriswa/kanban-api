@@ -1,4 +1,4 @@
-package org.morriswa.kanban
+package org.morriswa
 
 import org.springframework.boot.autoconfigure.SpringBootApplication
 import org.springframework.boot.context.properties.ConfigurationPropertiesScan

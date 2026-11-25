@@ -1,0 +1,26 @@
+package org.morriswa.eventsourcing.entity
+
+import tools.jackson.databind.ObjectMapper
+
+abstract class EntityState<T : Any>(
+    val objectMapper: ObjectMapper,
+    val events: List<DomainEvent>,
+) {
+    lateinit var entityState: T
+
+    abstract fun applyEvent(event: DomainEvent)
+
+    abstract fun evolve(event: DomainEvent): EntityState<T>
+
+    fun getCurrentState(): T = entityState
+
+    fun initializeState() {
+        for (eventInOrder in events) {
+            applyEvent(eventInOrder)
+        }
+    }
+
+    init {
+        initializeState()
+    }
+}

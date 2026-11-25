@@ -1,7 +1,7 @@
-package org.morriswa.kanban.events.service
+package org.morriswa.eventsourcing.service
 
-import org.morriswa.kanban.events.entity.DomainEvent
-import org.morriswa.kanban.events.repo.DomainEventRepo
+import org.morriswa.eventsourcing.entity.DomainEvent
+import org.morriswa.eventsourcing.repo.DomainEventRepo
 import org.springframework.stereotype.Service
 import java.util.UUID
 

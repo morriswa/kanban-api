@@ -1,7 +1,7 @@
 package org.morriswa.kanban.state
 
-import org.morriswa.kanban.events.entity.DomainEvent
-import org.morriswa.kanban.events.entity.EntityState
+import org.morriswa.eventsourcing.entity.DomainEvent
+import org.morriswa.eventsourcing.entity.EntityState
 import org.morriswa.kanban.model.CreateWorkItemEvent
 import org.morriswa.kanban.model.UpdateWorkItemEvent
 import org.morriswa.kanban.model.WorkItem
@@ -9,11 +9,10 @@ import tools.jackson.databind.ObjectMapper
 import java.util.UUID
 
 class WorkItemState(
-    val objectMapper: ObjectMapper,
-    override val events: List<DomainEvent>,
-    override var entityState: WorkItem? = null,
-) : EntityState<WorkItem> {
-    override fun applyEvent(event: DomainEvent): WorkItemState {
+    objectMapper: ObjectMapper,
+    events: List<DomainEvent>,
+) : EntityState<WorkItem>(objectMapper, events) {
+    override fun applyEvent(event: DomainEvent) {
         when (event.eventType) {
             "TICKET_CREATED" -> {
                 handleTicketCreatedEvent(event)
@@ -27,8 +26,15 @@ class WorkItemState(
                 throw IllegalArgumentException(event.eventType)
             }
         }
-        return WorkItemState(objectMapper, events.toMutableList().also { it.addLast(event) }, entityState)
     }
+
+    override fun evolve(event: DomainEvent): EntityState<WorkItem> =
+        WorkItemState(
+            objectMapper,
+            events.toMutableList().also {
+                it.addLast(event)
+            },
+        )
 
     fun handleTicketCreatedEvent(event: DomainEvent) {
         val payload: CreateWorkItemEvent = objectMapper.treeToValue(event.data, CreateWorkItemEvent::class.java)
@@ -47,45 +53,43 @@ class WorkItemState(
 
     fun handleTicketUpdatedEvent(event: DomainEvent) {
         val payload: UpdateWorkItemEvent = objectMapper.treeToValue(event.data, UpdateWorkItemEvent::class.java)
-        entityState?.let { entity ->
-            entity.lastUpdated = event.dateCommitted!!
-            if (payload.clearFields.isNotEmpty()) {
-                payload.clearFields.forEach { fieldToClear ->
-                    when (fieldToClear) {
-                        "assignedTo" -> {
-                            entity.assignedTo = null
-                        }
-
-                        "title" -> {
-                            entity.title = null
-                        }
-
-                        "description" -> {
-                            entity.description = null
-                        }
-                    }
-                }
-            } else if (payload.field != null) {
-                when (payload.field) {
-                    "status" -> {
-                        entity.status = payload.value as String
-                    }
-
+        entityState.lastUpdated = event.dateCommitted!!
+        if (payload.clearFields.isNotEmpty()) {
+            payload.clearFields.forEach { fieldToClear ->
+                when (fieldToClear) {
                     "assignedTo" -> {
-                        entity.assignedTo = UUID.fromString(payload.value as String)
+                        entityState.assignedTo = null
                     }
 
                     "title" -> {
-                        entity.title = payload.value as String
+                        entityState.title = null
                     }
 
                     "description" -> {
-                        entity.description = payload.value as String?
+                        entityState.description = null
                     }
                 }
-            } else {
-                throw RuntimeException("we dont know what you want")
             }
+        } else if (payload.field != null) {
+            when (payload.field) {
+                "status" -> {
+                    entityState.status = payload.value as String
+                }
+
+                "assignedTo" -> {
+                    entityState.assignedTo = UUID.fromString(payload.value as String)
+                }
+
+                "title" -> {
+                    entityState.title = payload.value as String
+                }
+
+                "description" -> {
+                    entityState.description = payload.value as String?
+                }
+            }
+        } else {
+            throw RuntimeException("we dont know what you want")
         }
     }
 }

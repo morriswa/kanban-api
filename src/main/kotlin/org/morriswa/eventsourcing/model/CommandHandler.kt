@@ -1,4 +1,4 @@
-package org.morriswa.kanban.events.model
+package org.morriswa.eventsourcing.model
 
 import java.util.UUID
 
