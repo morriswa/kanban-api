@@ -2,13 +2,10 @@ package org.morriswa.kanban.service
 
 import org.morriswa.kanban.entity.KanbanBoard
 import org.morriswa.kanban.exception.ForbiddenRequestException
-import org.morriswa.kanban.model.CreateWorkItemCommand
 import org.morriswa.kanban.model.CreateWorkItemRequest
-import org.morriswa.kanban.model.UpdateWorkItemCommand
 import org.morriswa.kanban.model.WorkItem
 import org.morriswa.kanban.repo.KanbanBoardRepo
-import org.morriswa.kanban.workitem.WorkItemQuery
-import org.morriswa.kanban.workitem.WorkItemTransactionalCommandHandler
+import org.morriswa.kanban.spring.service.WorkItemService
 import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Service
 import java.util.UUID
@@ -18,8 +15,7 @@ import kotlin.reflect.full.memberProperties
 @Service
 class UserKanbanService(
     private val kanbanBoards: KanbanBoardRepo,
-    private val workItemTransactionalCommandHandler: WorkItemTransactionalCommandHandler,
-    private val workItemQuery: WorkItemQuery,
+    private val workItemService: WorkItemService,
 ) {
     private val log = LoggerFactory.getLogger(this.javaClass)
 
@@ -49,15 +45,10 @@ class UserKanbanService(
         if (!userOwnsBoard(userId, boardId)) {
             throw ForbiddenRequestException("not your board")
         }
-        workItemTransactionalCommandHandler.createItem(
-            CreateWorkItemCommand(
-                assignedTo = request.assignedTo,
-                status = request.status ?: "todo",
-                title = request.title,
-                description = request.description,
-                createdBy = userId,
-                boardId = boardId,
-            ),
+        workItemService.create(
+            userId,
+            boardId,
+            request,
         )
     }
 
@@ -68,7 +59,7 @@ class UserKanbanService(
         if (!userOwnsBoard(userId, boardId)) {
             throw ForbiddenRequestException("not your board")
         }
-        return workItemQuery.getWorkItems(boardId)
+        return workItemService.getAll(boardId)
     }
 
     fun getWorkItem(
@@ -79,7 +70,7 @@ class UserKanbanService(
         if (!userOwnsBoard(userId, boardId)) {
             throw ForbiddenRequestException("not your board")
         }
-        return workItemQuery.getWorkItem(boardId, workItemId)
+        return workItemService.get(boardId, workItemId)
     }
 
     fun getKanbanBoard(
@@ -106,14 +97,7 @@ class UserKanbanService(
         if (!userOwnsBoard(userId, boardId)) {
             throw ForbiddenRequestException("not your board")
         }
-        workItemTransactionalCommandHandler.updateItem(
-            UpdateWorkItemCommand(
-                boardId = boardId,
-                workItemId = workItemId,
-                field = field,
-                value = message,
-            ),
-        )
+        workItemService.update(boardId, workItemId, field, message)
     }
 
     fun deleteBoard(

@@ -2,13 +2,10 @@ package org.morriswa.kanban.service
 
 import org.morriswa.kanban.entity.KanbanBoard
 import org.morriswa.kanban.exception.BadRequestException
-import org.morriswa.kanban.model.CreateWorkItemCommand
 import org.morriswa.kanban.model.CreateWorkItemRequest
-import org.morriswa.kanban.model.UpdateWorkItemCommand
 import org.morriswa.kanban.model.WorkItem
 import org.morriswa.kanban.repo.KanbanBoardRepo
-import org.morriswa.kanban.workitem.WorkItemQuery
-import org.morriswa.kanban.workitem.WorkItemTransactionalCommandHandler
+import org.morriswa.kanban.spring.service.WorkItemService
 import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Service
 import java.util.UUID
@@ -17,8 +14,7 @@ import java.util.UUID
 class TeamKanbanService(
     private val boards: KanbanBoardRepo,
     private val teamService: TeamService,
-    private val workItemLifecycleManager: WorkItemTransactionalCommandHandler,
-    private val workItemQuery: WorkItemQuery,
+    private val workItemService: WorkItemService,
 ) {
     private val log = LoggerFactory.getLogger(javaClass)
 
@@ -65,7 +61,7 @@ class TeamKanbanService(
         if (!teamService.userInTeam(userId, teamId)) {
             throw BadRequestException("User ID $userId does not exist in team $teamId")
         }
-        return workItemQuery.getWorkItems(boardId)
+        return workItemService.getAll(boardId)
     }
 
     fun createWorkItem(
@@ -78,15 +74,10 @@ class TeamKanbanService(
             throw BadRequestException("User ID $userId does not exist in team $teamId")
         }
         boards.getByBoardIdAndTeamId(boardId, teamId)?.let { board ->
-            workItemLifecycleManager.createItem(
-                CreateWorkItemCommand(
-                    assignedTo = request.assignedTo,
-                    status = request.status ?: "todo",
-                    title = request.title,
-                    description = request.description,
-                    createdBy = userId,
-                    boardId = board.boardId!!,
-                ),
+            workItemService.create(
+                userId,
+                boardId,
+                request,
             )
         } ?: throw BadRequestException("didnt find the requested team board $boardId and team $teamId")
     }
@@ -101,7 +92,7 @@ class TeamKanbanService(
             throw BadRequestException("User ID $userId does not exist in team $teamId")
         }
         return boards.getByBoardIdAndTeamId(boardId, teamId)?.let { board ->
-            return workItemQuery.getWorkItem(board.boardId!!, workItemId)
+            return workItemService.get(requireNotNull(board.boardId), workItemId)
         }
     }
 
@@ -117,13 +108,11 @@ class TeamKanbanService(
             throw BadRequestException("User ID $userId does not exist in team $teamId")
         }
         boards.getByBoardIdAndTeamId(boardId, teamId)?.let { board ->
-            workItemLifecycleManager.updateItem(
-                UpdateWorkItemCommand(
-                    boardId = board.boardId!!,
-                    workItemId = workItemId,
-                    field = field,
-                    value = message,
-                ),
+            workItemService.update(
+                boardId,
+                workItemId,
+                field,
+                message,
             )
         }
     }
