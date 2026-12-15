@@ -5,10 +5,6 @@ import io.temporal.activity.ActivityMethod
 import io.temporal.spring.boot.ActivityImpl
 import org.morriswa.eventsourcing.service.EventDelivery
 import org.morriswa.eventsourcing.service.EventLookupService
-import org.morriswa.kanban.model.CreateWorkItemEvent
-import org.morriswa.kanban.model.UpdateWorkItemEvent
-import org.morriswa.kanban.repo.WorkItemStateMapRepo
-import org.morriswa.kanban.repo.WorkItemViewRepo
 import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Component
 import tools.jackson.databind.ObjectMapper

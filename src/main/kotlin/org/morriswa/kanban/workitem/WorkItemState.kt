@@ -2,9 +2,6 @@ package org.morriswa.kanban.workitem
 
 import org.morriswa.eventsourcing.entity.DomainEvent
 import org.morriswa.eventsourcing.stereotype.EntityState
-import org.morriswa.kanban.model.CreateWorkItemEvent
-import org.morriswa.kanban.model.UpdateWorkItemEvent
-import org.morriswa.kanban.model.WorkItem
 import tools.jackson.databind.ObjectMapper
 import java.util.UUID
 

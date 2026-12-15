@@ -6,8 +6,6 @@ import io.temporal.workflow.Workflow
 import io.temporal.workflow.WorkflowInterface
 import io.temporal.workflow.WorkflowMethod
 import org.morriswa.kanban.exception.BadRequestException
-import org.morriswa.kanban.model.CreateWorkItemCommand
-import org.morriswa.kanban.model.CreateWorkItemEvent
 import java.time.Duration
 import java.util.UUID
 

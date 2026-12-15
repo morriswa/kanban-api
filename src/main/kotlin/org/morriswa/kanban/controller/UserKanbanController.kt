@@ -1,10 +1,10 @@
 package org.morriswa.kanban.controller
 
 import org.morriswa.kanban.entity.KanbanBoard
-import org.morriswa.kanban.model.CreateWorkItemRequest
 import org.morriswa.kanban.model.GenericMessage
-import org.morriswa.kanban.model.WorkItem
 import org.morriswa.kanban.service.UserKanbanService
+import org.morriswa.kanban.workitem.CreateWorkItemRequest
+import org.morriswa.kanban.workitem.WorkItem
 import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.DeleteMapping
 import org.springframework.web.bind.annotation.GetMapping

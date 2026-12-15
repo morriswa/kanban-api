@@ -1,7 +1,6 @@
-package org.morriswa.kanban.model
+package org.morriswa.kanban.workitem
 
 import org.morriswa.eventsourcing.model.Event
-import org.morriswa.kanban.workitem.WorkItemView
 import java.time.Instant
 import java.util.UUID
 

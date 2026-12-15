@@ -3,15 +3,15 @@ package org.morriswa.kanban.service
 import io.temporal.client.WorkflowClient
 import io.temporal.client.WorkflowOptions
 import io.temporal.client.WorkflowStub
-import org.morriswa.kanban.model.CreateWorkItemCommand
-import org.morriswa.kanban.model.CreateWorkItemRequest
-import org.morriswa.kanban.model.UpdateWorkItemCommand
-import org.morriswa.kanban.model.WorkItem
-import org.morriswa.kanban.model.toWire
-import org.morriswa.kanban.repo.WorkItemViewRepo
+import org.morriswa.kanban.workitem.CreateWorkItemCommand
+import org.morriswa.kanban.workitem.CreateWorkItemRequest
 import org.morriswa.kanban.workitem.CreateWorkItemWorkflow
 import org.morriswa.kanban.workitem.CreateWorkItemWorkflowImpl.Companion.TASK_QUEUE
+import org.morriswa.kanban.workitem.UpdateWorkItemCommand
 import org.morriswa.kanban.workitem.UpdateWorkItemWorkflow
+import org.morriswa.kanban.workitem.WorkItem
+import org.morriswa.kanban.workitem.WorkItemViewRepo
+import org.morriswa.kanban.workitem.toWire
 import org.springframework.stereotype.Service
 import java.util.UUID
 

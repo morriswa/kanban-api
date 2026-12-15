@@ -1,6 +1,5 @@
-package org.morriswa.kanban.repo
+package org.morriswa.kanban.workitem
 
-import org.morriswa.kanban.workitem.WorkItemIdNextId
 import org.springframework.data.repository.CrudRepository
 import java.util.UUID
 
