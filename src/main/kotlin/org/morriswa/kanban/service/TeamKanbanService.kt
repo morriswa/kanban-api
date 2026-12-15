@@ -5,7 +5,6 @@ import org.morriswa.kanban.exception.BadRequestException
 import org.morriswa.kanban.model.CreateWorkItemRequest
 import org.morriswa.kanban.model.WorkItem
 import org.morriswa.kanban.repo.KanbanBoardRepo
-import org.morriswa.kanban.spring.service.WorkItemService
 import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Service
 import java.util.UUID

@@ -1,4 +1,4 @@
-package org.morriswa.kanban.spring.service
+package org.morriswa.kanban.service
 
 import org.morriswa.kanban.model.CreateWorkItemCommand
 import org.morriswa.kanban.model.CreateWorkItemRequest
