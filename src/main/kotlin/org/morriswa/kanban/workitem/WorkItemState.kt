@@ -50,22 +50,22 @@ class WorkItemState(
         )
 
     fun handleTicketCreatedEvent(event: DomainEvent) {
-        val payload: CreateWorkItemEvent = objectMapper.treeToValue(event.data, CreateWorkItemEvent::class.java)
+        val payload: CreateWorkItemEvent = objectMapper.readValue(event.data, CreateWorkItemEvent::class.java)
         entityState =
             WorkItem(
-                boardId = payload.boardId,
-                workItemId = payload.workItemId,
+                boardId = requireNotNull(payload.boardId),
+                workItemId = requireNotNull(payload.workItemId),
                 status = payload.status,
                 title = payload.title,
                 description = payload.description,
-                dateCreated = event.dateCommitted!!,
-                createdBy = payload.createdBy,
-                lastUpdated = event.dateCommitted!!,
+                dateCreated = requireNotNull(event.dateCommitted),
+                createdBy = requireNotNull(payload.createdBy),
+                lastUpdated = requireNotNull(event.dateCommitted),
             )
     }
 
     fun handleTicketUpdatedEvent(event: DomainEvent) {
-        val payload: UpdateWorkItemEvent = objectMapper.treeToValue(event.data, UpdateWorkItemEvent::class.java)
+        val payload: UpdateWorkItemEvent = objectMapper.readValue(event.data, UpdateWorkItemEvent::class.java)
         entityState.lastUpdated = event.dateCommitted!!
         if (payload.clearFields.isNotEmpty()) {
             payload.clearFields.forEach { fieldToClear ->

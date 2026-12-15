@@ -4,9 +4,6 @@ import jakarta.transaction.Transactional
 import org.morriswa.eventsourcing.service.EventDelivery
 import org.morriswa.eventsourcing.service.EventLookupService
 import org.morriswa.eventsourcing.stereotype.TransactionalCommandHandler
-import org.morriswa.kanban.exception.BadRequestException
-import org.morriswa.kanban.model.CreateWorkItemCommand
-import org.morriswa.kanban.model.CreateWorkItemEvent
 import org.morriswa.kanban.model.UpdateWorkItemCommand
 import org.morriswa.kanban.model.UpdateWorkItemEvent
 import org.morriswa.kanban.repo.WorkItemStateMapRepo
@@ -22,42 +19,9 @@ class WorkItemTransactionalCommandHandler(
     private val workItemStateMap: WorkItemStateMapRepo,
     private val eventStream: EventDelivery,
     private val eventLookup: EventLookupService,
-    private val workItemIds: WorkItemIdService,
     private val objectMapper: ObjectMapper,
 ) : TransactionalCommandHandler<WorkItemState, WorkItemId> {
     private val log = LoggerFactory.getLogger(javaClass)
-
-    @Transactional
-    fun createItem(command: CreateWorkItemCommand) {
-        log.debug("Received CreateWorkItemCommand on board: {}", command.boardId)
-        val workItemId = workItemIds.next(command.boardId)
-        withLock(WorkItemId(command.boardId, workItemId)) { stateId ->
-            val state = getState(stateId)
-            if (state != null) {
-                throw BadRequestException("bruh this work item already exists")
-            }
-            val event =
-                CreateWorkItemEvent(
-                    boardId = command.boardId,
-                    workItemId = workItemId,
-                    assignedTo = command.assignedTo,
-                    status = command.status,
-                    title = command.title,
-                    description = command.description,
-                    createdBy = command.createdBy,
-                )
-            val committedEvent =
-                eventStream.deliver(
-                    "WorkItem",
-                    "TICKET_CREATED",
-                    stateId,
-                    event,
-                )
-            val newItemView = WorkItemState(objectMapper, listOf(committedEvent)).toView()
-            workItemViews.save(newItemView)
-            log.info("Hydrated WorkItemView for workItem: {} on board: {}", newItemView.workItemId, newItemView.boardId)
-        }
-    }
 
     @Transactional
     fun updateItem(request: UpdateWorkItemCommand) {
@@ -109,6 +73,9 @@ class WorkItemTransactionalCommandHandler(
         if (workItemEvents.isEmpty()) {
             return null
         }
-        return WorkItemState(objectMapper, workItemEvents.toMutableList())
+        return WorkItemState(
+            objectMapper,
+            workItemEvents.toMutableList(),
+        )
     }
 }

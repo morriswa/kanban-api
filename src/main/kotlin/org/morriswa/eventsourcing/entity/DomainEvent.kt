@@ -30,5 +30,5 @@ class DomainEvent(
     var dateCommitted: Instant? = null,
     @JdbcTypeCode(SqlTypes.JSON)
     @Column(nullable = false, updatable = false)
-    var data: JsonNode,
+    var data: String,
 )

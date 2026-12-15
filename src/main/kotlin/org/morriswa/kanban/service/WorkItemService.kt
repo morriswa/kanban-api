@@ -1,12 +1,18 @@
 package org.morriswa.kanban.service
 
+import io.temporal.client.WorkflowClient
+import io.temporal.client.WorkflowOptions
+import io.temporal.client.WorkflowStub
 import org.morriswa.kanban.model.CreateWorkItemCommand
 import org.morriswa.kanban.model.CreateWorkItemRequest
 import org.morriswa.kanban.model.UpdateWorkItemCommand
 import org.morriswa.kanban.model.WorkItem
 import org.morriswa.kanban.model.toWire
 import org.morriswa.kanban.repo.WorkItemViewRepo
+import org.morriswa.kanban.temporal.workflow.CreateWorkItemWorkflow
+import org.morriswa.kanban.temporal.workflow.CreateWorkItemWorkflowImpl.Companion.TASK_QUEUE
 import org.morriswa.kanban.workitem.WorkItemTransactionalCommandHandler
+import org.springframework.beans.factory.annotation.Qualifier
 import org.springframework.stereotype.Service
 import java.util.UUID
 
@@ -14,6 +20,7 @@ import java.util.UUID
 class WorkItemService(
     private val workItemViews: WorkItemViewRepo,
     private val workItemCommandHandler: WorkItemTransactionalCommandHandler,
+    private val workflowClient: WorkflowClient,
 ) {
     fun get(
         boardId: UUID,
@@ -32,16 +39,30 @@ class WorkItemService(
         boardId: UUID,
         request: CreateWorkItemRequest,
     ) {
-        workItemCommandHandler.createItem(
-            CreateWorkItemCommand(
-                assignedTo = request.assignedTo,
-                status = request.status ?: "todo",
-                title = request.title,
-                description = request.description,
-                createdBy = userId,
-                boardId = boardId,
-            ),
-        )
+        val workflowId = UUID.randomUUID()
+        val workflow =
+            workflowClient.newWorkflowStub(
+                CreateWorkItemWorkflow::class.java,
+                WorkflowOptions
+                    .newBuilder()
+                    .setTaskQueue(TASK_QUEUE)
+                    .setWorkflowId("create-work-item-$workflowId")
+                    .build(),
+            )
+        WorkflowClient.start {
+            workflow.run(
+                workflowId,
+                CreateWorkItemCommand(
+                    assignedTo = request.assignedTo,
+                    status = request.status ?: "todo",
+                    title = request.title,
+                    description = request.description,
+                    createdBy = userId,
+                    boardId = boardId,
+                ),
+            )
+        }
+        WorkflowStub.fromTyped(workflow).getResult(Void::class.java)
     }
 
     fun update(

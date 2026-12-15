@@ -15,13 +15,9 @@ abstract class EntityState<T : Any>(
 
     fun getCurrentState(): T = entityState
 
-    fun initializeState() {
+    init {
         for (eventInOrder in events) {
             applyEvent(eventInOrder)
         }
-    }
-
-    init {
-        initializeState()
     }
 }

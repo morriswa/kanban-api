@@ -17,11 +17,11 @@ class EventDelivery(
     private val log = LoggerFactory.getLogger(javaClass)
 
     @Transactional
-    fun deliver(
+    fun <T> deliver(
         eventDomain: String,
         eventType: String,
         stateId: UUID,
-        event: Event,
+        event: T,
     ): DomainEvent {
         val persistedEvent =
             domainEvents.save(
@@ -29,7 +29,7 @@ class EventDelivery(
                     eventDomain = eventDomain,
                     eventType = eventType,
                     stateId = stateId,
-                    data = om.valueToTree(event),
+                    data = om.writeValueAsString(event),
                 ),
             )
         log.info("Committed {} event in domain {}", persistedEvent.eventType, persistedEvent.eventDomain)
