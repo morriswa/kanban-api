@@ -1,4 +1,4 @@
-package org.morriswa.kanban.temporal.workflow
+package org.morriswa.kanban.workitem
 
 import io.temporal.activity.ActivityOptions
 import io.temporal.spring.boot.WorkflowImpl
@@ -8,9 +8,7 @@ import io.temporal.workflow.WorkflowMethod
 import org.morriswa.kanban.exception.BadRequestException
 import org.morriswa.kanban.model.UpdateWorkItemCommand
 import org.morriswa.kanban.model.UpdateWorkItemEvent
-import org.morriswa.kanban.temporal.activity.WorkItemActivities
-import org.morriswa.kanban.temporal.workflow.CreateWorkItemWorkflowImpl.Companion.TASK_QUEUE
-import org.morriswa.kanban.workitem.WorkItemId
+import org.morriswa.kanban.workitem.CreateWorkItemWorkflowImpl.Companion.TASK_QUEUE
 import java.time.Duration
 import java.util.UUID
 
@@ -44,7 +42,7 @@ class UpdateWorkItemWorkflowImpl : UpdateWorkItemWorkflow {
         command: UpdateWorkItemCommand,
     ) {
         val stateId =
-            activities.getStateId(WorkItemId(requireNotNull(command.boardId), command.workItemId)) ?: throw BadRequestException("bad boy")
+            activities.getStateId(WorkItemId(command.boardId, command.workItemId)) ?: throw BadRequestException("Failed to locate state")
         val event =
             UpdateWorkItemEvent(
                 clearFields = command.clearFields,

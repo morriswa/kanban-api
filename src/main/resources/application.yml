@@ -7,12 +7,13 @@ spring:
   jpa:
     open-in-view: false
   temporal:
+    test-server:
+      enabled: true
     connection:
       target: 127.0.0.1:7233
     workers-auto-discovery:
       workflow-packages:
-        - org.morriswa.kanban.temporal.activity
-        - org.morriswa.kanban.temporal.workflow
+        - org.morriswa.kanban.workitem
       register-activity-beans: true
 
 server.port: 8008

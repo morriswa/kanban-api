@@ -1,4 +1,4 @@
-package org.morriswa.kanban.temporal.activity
+package org.morriswa.kanban.workitem
 
 import io.temporal.activity.ActivityInterface
 import io.temporal.activity.ActivityMethod
@@ -9,11 +9,6 @@ import org.morriswa.kanban.model.CreateWorkItemEvent
 import org.morriswa.kanban.model.UpdateWorkItemEvent
 import org.morriswa.kanban.repo.WorkItemStateMapRepo
 import org.morriswa.kanban.repo.WorkItemViewRepo
-import org.morriswa.kanban.temporal.workflow.CreateWorkItemWorkflowImpl
-import org.morriswa.kanban.workitem.WorkItemId
-import org.morriswa.kanban.workitem.WorkItemIdService
-import org.morriswa.kanban.workitem.WorkItemState
-import org.morriswa.kanban.workitem.WorkItemStateMap
 import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Component
 import tools.jackson.databind.ObjectMapper

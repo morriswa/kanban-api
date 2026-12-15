@@ -9,9 +9,9 @@ import org.morriswa.kanban.model.UpdateWorkItemCommand
 import org.morriswa.kanban.model.WorkItem
 import org.morriswa.kanban.model.toWire
 import org.morriswa.kanban.repo.WorkItemViewRepo
-import org.morriswa.kanban.temporal.workflow.CreateWorkItemWorkflow
-import org.morriswa.kanban.temporal.workflow.CreateWorkItemWorkflowImpl.Companion.TASK_QUEUE
-import org.morriswa.kanban.temporal.workflow.UpdateWorkItemWorkflow
+import org.morriswa.kanban.workitem.CreateWorkItemWorkflow
+import org.morriswa.kanban.workitem.CreateWorkItemWorkflowImpl.Companion.TASK_QUEUE
+import org.morriswa.kanban.workitem.UpdateWorkItemWorkflow
 import org.springframework.stereotype.Service
 import java.util.UUID
 

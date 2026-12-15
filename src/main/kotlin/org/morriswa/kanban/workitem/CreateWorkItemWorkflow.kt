@@ -1,4 +1,4 @@
-package org.morriswa.kanban.temporal.workflow
+package org.morriswa.kanban.workitem
 
 import io.temporal.activity.ActivityOptions
 import io.temporal.spring.boot.WorkflowImpl
@@ -8,8 +8,6 @@ import io.temporal.workflow.WorkflowMethod
 import org.morriswa.kanban.exception.BadRequestException
 import org.morriswa.kanban.model.CreateWorkItemCommand
 import org.morriswa.kanban.model.CreateWorkItemEvent
-import org.morriswa.kanban.temporal.activity.WorkItemActivities
-import org.morriswa.kanban.workitem.WorkItemId
 import java.time.Duration
 import java.util.UUID
 
@@ -46,10 +44,6 @@ class CreateWorkItemWorkflowImpl : CreateWorkItemWorkflow {
         id: UUID,
         command: CreateWorkItemCommand,
     ) {
-        requireNotNull(command.boardId)
-        requireNotNull(command.status)
-        requireNotNull(command.createdBy)
-
         log.info("Workflow $id started, received CreateWorkItemCommand on board ${command.boardId}")
         workflowState = "RUNNING"
         val workItemId = activities.getWorkItemId(command.boardId)
@@ -64,10 +58,10 @@ class CreateWorkItemWorkflowImpl : CreateWorkItemWorkflow {
                 boardId = command.boardId,
                 workItemId = workItemId,
                 assignedTo = command.assignedTo,
-                status = command.status as String,
+                status = command.status,
                 title = command.title,
                 description = command.description,
-                createdBy = command.createdBy as UUID,
+                createdBy = command.createdBy,
             )
         log.info("Workflow $id is delivering TICKET_CREATED event")
         activities.commitCreateWorkItemEvent(
