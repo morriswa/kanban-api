@@ -14,21 +14,21 @@ data class CreateWorkItemRequest(
 
 data class CreateWorkItemCommand(
     var assignedTo: UUID? = null,
-    var status: String? = null,
+    var status: String,
     var title: String? = null,
     var description: String? = null,
-    var createdBy: UUID? = null,
-    val boardId: UUID? = null,
+    var createdBy: UUID,
+    val boardId: UUID,
 )
 
 data class CreateWorkItemEvent(
-    var workItemId: Int = -1,
-    var boardId: UUID? = null,
+    var workItemId: Int,
+    var boardId: UUID,
     var assignedTo: UUID? = null,
     var status: String = "todo",
     var title: String? = null,
     var description: String? = null,
-    var createdBy: UUID? = null,
+    var createdBy: UUID,
 ) : Event
 
 data class UpdateWorkItemCommand(

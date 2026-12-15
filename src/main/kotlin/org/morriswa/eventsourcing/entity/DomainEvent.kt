@@ -8,7 +8,6 @@ import org.hibernate.annotations.Generated
 import org.hibernate.annotations.JdbcTypeCode
 import org.hibernate.generator.EventType
 import org.hibernate.type.SqlTypes
-import tools.jackson.databind.JsonNode
 import java.time.Instant
 import java.util.UUID
 

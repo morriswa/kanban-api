@@ -11,15 +11,13 @@ import org.morriswa.kanban.model.toWire
 import org.morriswa.kanban.repo.WorkItemViewRepo
 import org.morriswa.kanban.temporal.workflow.CreateWorkItemWorkflow
 import org.morriswa.kanban.temporal.workflow.CreateWorkItemWorkflowImpl.Companion.TASK_QUEUE
-import org.morriswa.kanban.workitem.WorkItemTransactionalCommandHandler
-import org.springframework.beans.factory.annotation.Qualifier
+import org.morriswa.kanban.temporal.workflow.UpdateWorkItemWorkflow
 import org.springframework.stereotype.Service
 import java.util.UUID
 
 @Service
 class WorkItemService(
     private val workItemViews: WorkItemViewRepo,
-    private val workItemCommandHandler: WorkItemTransactionalCommandHandler,
     private val workflowClient: WorkflowClient,
 ) {
     fun get(
@@ -71,13 +69,27 @@ class WorkItemService(
         field: String,
         message: String,
     ) {
-        workItemCommandHandler.updateItem(
-            UpdateWorkItemCommand(
-                boardId = boardId,
-                workItemId = workItemId,
-                field = field,
-                value = message,
-            ),
-        )
+        val workflowId = UUID.randomUUID()
+        val workflow =
+            workflowClient.newWorkflowStub(
+                UpdateWorkItemWorkflow::class.java,
+                WorkflowOptions
+                    .newBuilder()
+                    .setTaskQueue(TASK_QUEUE)
+                    .setWorkflowId("update-work-item-$workflowId")
+                    .build(),
+            )
+        WorkflowClient.start {
+            workflow.run(
+                workflowId,
+                UpdateWorkItemCommand(
+                    boardId = boardId,
+                    workItemId = workItemId,
+                    field = field,
+                    value = message,
+                ),
+            )
+        }
+        WorkflowStub.fromTyped(workflow).getResult(Void::class.java)
     }
 }

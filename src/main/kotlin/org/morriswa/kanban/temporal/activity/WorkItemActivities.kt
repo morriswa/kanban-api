@@ -6,6 +6,7 @@ import io.temporal.spring.boot.ActivityImpl
 import org.morriswa.eventsourcing.service.EventDelivery
 import org.morriswa.eventsourcing.service.EventLookupService
 import org.morriswa.kanban.model.CreateWorkItemEvent
+import org.morriswa.kanban.model.UpdateWorkItemEvent
 import org.morriswa.kanban.repo.WorkItemStateMapRepo
 import org.morriswa.kanban.repo.WorkItemViewRepo
 import org.morriswa.kanban.temporal.workflow.CreateWorkItemWorkflowImpl
@@ -31,9 +32,14 @@ interface WorkItemActivities {
 
     @ActivityMethod
     fun commitCreateWorkItemEvent(
-        eventType: String,
         stateId: UUID,
         event: CreateWorkItemEvent,
+    )
+
+    @ActivityMethod
+    fun commitUpdateWorkItemEvent(
+        stateId: UUID,
+        event: UpdateWorkItemEvent,
     )
 }
 
@@ -71,11 +77,10 @@ class WorkItemActivitiesImpl(
     }
 
     override fun commitCreateWorkItemEvent(
-        eventType: String,
         stateId: UUID,
         event: CreateWorkItemEvent,
     ) {
-        eventStream.deliver("WorkItem", eventType, stateId, event)
+        eventStream.deliver("WorkItem", "TICKET_CREATED", stateId, event)
         val events = eventLookup.getEventLedger("WorkItem", stateId)
         val newItemView =
             WorkItemState(
@@ -84,5 +89,17 @@ class WorkItemActivitiesImpl(
             ).toView()
         workItemViews.save(newItemView)
         log.info("Hydrated WorkItemView for workItem: {} on board: {}", newItemView.workItemId, newItemView.boardId)
+    }
+
+    override fun commitUpdateWorkItemEvent(
+        stateId: UUID,
+        event: UpdateWorkItemEvent,
+    ) {
+        eventStream.deliver("WorkItem", "TICKET_UPDATED", stateId, event)
+        val events = eventLookup.getEventLedger("WorkItem", stateId)
+        val updatedItemView = WorkItemState(objectMapper, events).toView()
+
+        workItemViews.save(updatedItemView)
+        log.info("Hydrated WorkItemView for workItem: {} on board: {}", updatedItemView.workItemId, updatedItemView.boardId)
     }
 }

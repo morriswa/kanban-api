@@ -71,7 +71,6 @@ class CreateWorkItemWorkflowImpl : CreateWorkItemWorkflow {
             )
         log.info("Workflow $id is delivering TICKET_CREATED event")
         activities.commitCreateWorkItemEvent(
-            "TICKET_CREATED",
             stateId,
             event,
         )
