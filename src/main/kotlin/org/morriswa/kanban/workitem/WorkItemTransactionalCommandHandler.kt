@@ -93,9 +93,7 @@ class WorkItemTransactionalCommandHandler(
                 workItemStateMap.save(WorkItemStateMap(boardId = id.boardId, workItemId = id.workItemId))
                 workItemStateMap.lock(id.boardId, id.workItemId) ?: throw RuntimeException("Failed to acquire lock")
             }
-        val returnable = execute(stateId)
-        workItemStateMap.unlock(stateId)
-        return returnable
+        return execute(stateId)
     }
 
     override fun getStateId(id: WorkItemId): UUID? =

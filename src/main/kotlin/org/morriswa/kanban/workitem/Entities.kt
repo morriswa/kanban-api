@@ -66,6 +66,4 @@ class WorkItemStateMap(
     var boardId: UUID,
     @Column(name = "work_item_id", nullable = false, updatable = false)
     var workItemId: Int,
-    @Version
-    var version: Instant? = null,
 )
