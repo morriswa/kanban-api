@@ -25,4 +25,6 @@ class TeamMember(
     var role: String,
     var status: String,
     var dateJoined: Instant? = null,
+    var dateInvited: Instant,
+    val invitedBy: UUID,
 )

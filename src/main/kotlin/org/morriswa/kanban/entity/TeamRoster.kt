@@ -7,20 +7,12 @@ import jakarta.persistence.GenerationType
 import jakarta.persistence.Id
 import jakarta.persistence.IdClass
 import jakarta.persistence.Table
-import java.io.Serializable
 import java.time.Instant
 import java.util.UUID
 
-data class TeamRosterId(
-    var teamId: UUID,
-    var userId: UUID,
-) : Serializable {
-    fun toDomainEventStateId(): String = "$teamId-$userId"
-}
-
 @Entity
 @Table(name = "team_roster")
-@IdClass(TeamRosterId::class)
+@IdClass(TeamMemberId::class)
 class TeamRoster(
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)

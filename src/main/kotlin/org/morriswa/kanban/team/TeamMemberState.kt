@@ -2,8 +2,9 @@ package org.morriswa.kanban.team
 
 import org.morriswa.eventsourcing.entity.DomainEvent
 import org.morriswa.eventsourcing.stereotype.EntityState
-import org.morriswa.kanban.entity.TeamRoster
+import org.morriswa.kanban.entity.TeamMemberView
 import tools.jackson.databind.ObjectMapper
+import java.time.Instant
 
 class TeamMemberState(
     objectMapper: ObjectMapper,
@@ -37,11 +38,15 @@ class TeamMemberState(
             },
         )
 
-    fun toView(): TeamRoster =
-        TeamRoster(
+    fun toView(): TeamMemberView =
+        TeamMemberView(
             teamId = entityState.teamId,
             userId = entityState.userId,
-            dateCreated = entityState.dateJoined,
+            role = entityState.role,
+            status = entityState.status,
+            dateJoined = entityState.dateJoined,
+            dateInvited = entityState.dateInvited,
+            invitedBy = entityState.invitedBy,
         )
 
     fun handleInviteTeamMemberEvent(event: DomainEvent) {
@@ -52,17 +57,20 @@ class TeamMemberState(
                 userId = payload.inviteeUserId,
                 status = "INVITED",
                 role = "INVITED",
+                dateJoined = null,
+                dateInvited = event.dateCommitted ?: Instant.now(),
+                invitedBy = payload.initiatingUserId,
             )
     }
 
     fun handleAcceptInviteEvent(event: DomainEvent) {
-        entityState.dateJoined = requireNotNull(event.dateCommitted)
+        entityState.dateJoined = event.dateCommitted ?: Instant.now()
         entityState.status = "ACCEPTED"
         entityState.role = "DEFAULT"
     }
 
     fun handleDenyInviteEvent(event: DomainEvent) {
-        entityState.dateJoined = requireNotNull(event.dateCommitted)
+        entityState.dateJoined = event.dateCommitted ?: Instant.now()
         entityState.status = "DENIED"
         entityState.role = "DENIED"
     }
