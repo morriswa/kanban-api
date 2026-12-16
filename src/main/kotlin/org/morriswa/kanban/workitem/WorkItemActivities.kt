@@ -5,6 +5,7 @@ import io.temporal.activity.ActivityMethod
 import io.temporal.spring.boot.ActivityImpl
 import org.morriswa.eventsourcing.service.EventDelivery
 import org.morriswa.eventsourcing.service.EventLookupService
+import org.morriswa.kanban.config.TemporalTaskQueues.Companion.WORK_ITEM_TASK_QUEUE
 import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Component
 import tools.jackson.databind.ObjectMapper
@@ -33,7 +34,7 @@ interface WorkItemActivities {
 }
 
 @Component
-@ActivityImpl(taskQueues = [CreateWorkItemWorkflowImpl.TASK_QUEUE])
+@ActivityImpl(taskQueues = [WORK_ITEM_TASK_QUEUE])
 class WorkItemActivitiesImpl(
     private val workItemViews: WorkItemViewRepo,
     private val eventStream: EventDelivery,

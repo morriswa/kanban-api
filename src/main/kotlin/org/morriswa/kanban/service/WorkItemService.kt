@@ -3,10 +3,10 @@ package org.morriswa.kanban.service
 import io.temporal.client.WorkflowClient
 import io.temporal.client.WorkflowOptions
 import io.temporal.client.WorkflowStub
+import org.morriswa.kanban.config.TemporalTaskQueues.Companion.WORK_ITEM_TASK_QUEUE
 import org.morriswa.kanban.workitem.CreateWorkItemCommand
 import org.morriswa.kanban.workitem.CreateWorkItemRequest
 import org.morriswa.kanban.workitem.CreateWorkItemWorkflow
-import org.morriswa.kanban.workitem.CreateWorkItemWorkflowImpl.Companion.TASK_QUEUE
 import org.morriswa.kanban.workitem.UpdateWorkItemCommand
 import org.morriswa.kanban.workitem.UpdateWorkItemWorkflow
 import org.morriswa.kanban.workitem.WorkItem
@@ -43,7 +43,7 @@ class WorkItemService(
                 CreateWorkItemWorkflow::class.java,
                 WorkflowOptions
                     .newBuilder()
-                    .setTaskQueue(TASK_QUEUE)
+                    .setTaskQueue(WORK_ITEM_TASK_QUEUE)
                     .setWorkflowId("create-work-item-$workflowId")
                     .build(),
             )
@@ -75,7 +75,7 @@ class WorkItemService(
                 UpdateWorkItemWorkflow::class.java,
                 WorkflowOptions
                     .newBuilder()
-                    .setTaskQueue(TASK_QUEUE)
+                    .setTaskQueue(WORK_ITEM_TASK_QUEUE)
                     .setWorkflowId("update-work-item-$workflowId")
                     .build(),
             )

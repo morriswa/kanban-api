@@ -5,7 +5,7 @@ import io.temporal.spring.boot.WorkflowImpl
 import io.temporal.workflow.Workflow
 import io.temporal.workflow.WorkflowInterface
 import io.temporal.workflow.WorkflowMethod
-import org.morriswa.kanban.workitem.CreateWorkItemWorkflowImpl.Companion.TASK_QUEUE
+import org.morriswa.kanban.config.TemporalTaskQueues.Companion.WORK_ITEM_TASK_QUEUE
 import java.time.Duration
 import java.util.UUID
 
@@ -18,7 +18,7 @@ interface UpdateWorkItemWorkflow {
     )
 }
 
-@WorkflowImpl(taskQueues = [TASK_QUEUE])
+@WorkflowImpl(taskQueues = [WORK_ITEM_TASK_QUEUE])
 class UpdateWorkItemWorkflowImpl : UpdateWorkItemWorkflow {
     private val log = Workflow.getLogger(javaClass)
 
@@ -29,7 +29,7 @@ class UpdateWorkItemWorkflowImpl : UpdateWorkItemWorkflow {
             WorkItemActivities::class.java,
             ActivityOptions
                 .newBuilder()
-                .setTaskQueue(TASK_QUEUE)
+                .setTaskQueue(WORK_ITEM_TASK_QUEUE)
                 .setScheduleToCloseTimeout(Duration.ofSeconds(60))
                 .build(),
         )

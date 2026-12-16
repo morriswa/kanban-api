@@ -2,6 +2,12 @@ package org.morriswa.kanban.config
 
 import org.springframework.boot.context.properties.ConfigurationProperties
 
+class TemporalTaskQueues {
+    companion object {
+        const val WORK_ITEM_TASK_QUEUE = "WorkItemTq"
+    }
+}
+
 @ConfigurationProperties(prefix = "db")
 data class DatabaseProps(
     val protocol: String,
