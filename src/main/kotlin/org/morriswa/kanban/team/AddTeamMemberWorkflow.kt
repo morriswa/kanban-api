@@ -74,7 +74,7 @@ class AddTeamMemberWorkflowImpl(
         eventDelivery.deliver("TeamMember", "USER_DENIED", stateId!!.toDomainEventStateId(), denyEvent)
         val events = eventLookupService.getEventLedger("TeamMember", stateId!!.toDomainEventStateId())
         val teamMemberState = TeamMemberState(objectMapper, events)
-        teamRosterRepository.save(teamMemberState.toView())
+        teamRosterRepository.delete(teamMemberState.toView())
         status = "RESOLVED_DENIED"
     }
 }
