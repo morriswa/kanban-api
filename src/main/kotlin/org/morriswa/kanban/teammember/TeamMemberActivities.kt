@@ -1,4 +1,4 @@
-package org.morriswa.kanban.team
+package org.morriswa.kanban.teammember
 
 import io.temporal.activity.ActivityInterface
 import io.temporal.activity.ActivityMethod
@@ -12,6 +12,7 @@ import org.morriswa.kanban.proxy.UserProxy
 import org.morriswa.kanban.repo.TeamMemberViewRepo
 import org.slf4j.LoggerFactory
 import tools.jackson.databind.ObjectMapper
+import java.time.Instant
 import java.util.UUID
 
 @ActivityInterface
@@ -24,7 +25,7 @@ interface TeamMemberActivities {
         teamId: UUID,
         inviteeUserId: UUID,
         event: InviteTeamMemberEvent,
-    )
+    ): Instant
 
     @ActivityMethod
     fun commitAcceptInviteEvent(
@@ -55,9 +56,14 @@ class TeamMemberActivitiesImpl(
         teamId: UUID,
         inviteeUserId: UUID,
         event: InviteTeamMemberEvent,
-    ) {
-        eventDelivery.deliver("TeamMember", "USER_INVITED", TeamMemberId(teamId, inviteeUserId).toDomainEventStateId(), event)
-        // TODO insert into team_member_view table
+    ): Instant {
+        val stateId = TeamMemberId(teamId, inviteeUserId)
+        eventDelivery.deliver("TeamMember", "USER_INVITED", stateId.toDomainEventStateId(), "null")
+        val events = eventLookupService.getEventLedger("TeamMember", stateId.toDomainEventStateId())
+        val teamMemberState = TeamMemberState(objectMapper, events)
+        teamMemberViews.save(teamMemberState.toView())
+        log.info("Team member userId: ${event.initiatingUserId} invited user userId: $inviteeUserId to team teamId: $teamId")
+        return teamMemberState.getCurrentState().dateInvited
     }
 
     override fun commitAcceptInviteEvent(

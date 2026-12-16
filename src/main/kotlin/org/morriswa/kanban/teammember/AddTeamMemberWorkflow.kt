@@ -1,4 +1,4 @@
-package org.morriswa.kanban.team
+package org.morriswa.kanban.teammember
 
 import io.temporal.activity.ActivityOptions
 import io.temporal.spring.boot.WorkflowImpl
@@ -8,6 +8,7 @@ import io.temporal.workflow.WorkflowInterface
 import io.temporal.workflow.WorkflowMethod
 import org.morriswa.kanban.entity.TeamMemberId
 import java.time.Duration
+import java.time.Instant
 
 @WorkflowInterface
 interface AddTeamMemberWorkflow {
@@ -45,9 +46,12 @@ class AddTeamMemberWorkflowImpl : AddTeamMemberWorkflow {
                 teamId = command.teamId,
                 message = command.message,
             )
-        activities.commitInviteTeamMemberEvent(command.teamId, userId, event)
+        val dateInvited = activities.commitInviteTeamMemberEvent(command.teamId, userId, event)
 
-        Workflow.await { status.startsWith("RESOLVED") }
+        Workflow.await { status.startsWith("RESOLVED") || dateInvited.plus(Duration.ofDays(1)).isBefore(Instant.now()) }
+        if (!status.startsWith("RESOLVED")) {
+            status = "RESOLVED_EXPIRED"
+        }
     }
 
     override fun acceptInvite() {

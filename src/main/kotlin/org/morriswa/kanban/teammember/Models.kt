@@ -1,4 +1,4 @@
-package org.morriswa.kanban.team
+package org.morriswa.kanban.teammember
 
 import java.time.Instant
 import java.util.UUID

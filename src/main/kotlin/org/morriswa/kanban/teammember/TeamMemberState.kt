@@ -1,4 +1,4 @@
-package org.morriswa.kanban.team
+package org.morriswa.kanban.teammember
 
 import org.morriswa.eventsourcing.entity.DomainEvent
 import org.morriswa.eventsourcing.stereotype.EntityState
