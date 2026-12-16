@@ -45,7 +45,6 @@ data class UpdateWorkItemEvent(
 ) : Event
 
 data class WorkItem(
-    val stateId: String,
     val boardId: UUID,
     val workItemId: Int,
     var status: String,
@@ -59,7 +58,6 @@ data class WorkItem(
 
 fun WorkItemView.toWire(): WorkItem =
     WorkItem(
-        stateId = stateId,
         boardId = boardId,
         workItemId = workItemId,
         status = status,

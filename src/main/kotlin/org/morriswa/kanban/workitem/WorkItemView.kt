@@ -14,7 +14,9 @@ import java.util.UUID
 data class WorkItemId(
     var boardId: UUID,
     var workItemId: Int,
-) : Serializable
+) : Serializable {
+    fun toDomainEventStateId(): String = "$boardId-$workItemId"
+}
 
 @Entity
 @Table(name = "work_item_view")
@@ -26,8 +28,6 @@ class WorkItemView(
     @Id
     @Column(name = "work_item_id", nullable = false, updatable = false)
     var workItemId: Int,
-    @Column(name = "state_id", nullable = false, updatable = false)
-    var stateId: String,
     @Column(nullable = false)
     var status: String,
     @Column
