@@ -2,6 +2,7 @@ package org.morriswa.kanban.team
 
 import io.temporal.activity.ActivityOptions
 import io.temporal.spring.boot.WorkflowImpl
+import io.temporal.workflow.SignalMethod
 import io.temporal.workflow.Workflow
 import io.temporal.workflow.WorkflowInterface
 import io.temporal.workflow.WorkflowMethod
@@ -16,6 +17,12 @@ import java.time.Duration
 interface AddTeamMemberWorkflow {
     @WorkflowMethod
     fun invite(command: InviteTeamMemberCommand)
+
+    @SignalMethod
+    fun acceptInvite()
+
+    @SignalMethod
+    fun denyInvite()
 }
 
 @WorkflowImpl(taskQueues = ["TeamMemberTq"])
@@ -26,6 +33,7 @@ class AddTeamMemberWorkflowImpl(
     private val teamRosterRepository: TeamRosterRepo,
 ) : AddTeamMemberWorkflow {
     var status = "REQUESTED"
+    var stateId: TeamRosterId? = null
 
     val activities: TeamMemberActivities =
         Workflow.newActivityStub(
@@ -39,6 +47,7 @@ class AddTeamMemberWorkflowImpl(
     override fun invite(command: InviteTeamMemberCommand) {
         val user = activities.getUserByEmail(command.newMemberEmail)
         val userId = user?.userId ?: throw IllegalArgumentException("User not found")
+        stateId = TeamRosterId(command.teamId, userId)
         val event =
             InviteTeamMemberEvent(
                 initiatingUserId = command.userId,
@@ -46,26 +55,26 @@ class AddTeamMemberWorkflowImpl(
                 teamId = command.teamId,
                 message = command.message,
             )
-        val stateId = TeamRosterId(command.teamId, userId).toDomainEventStateId()
-        eventDelivery.deliver("TeamMember", "USER_INVITED", stateId, event)
-
-        Workflow.await { status == "ACCEPTED" || status == "DENIED" }
-        if (status == "ACCEPTED") {
-            val acceptEvent = AcceptInviteEvent()
-            eventDelivery.deliver("TeamMember", "USER_ACCEPTED", stateId, acceptEvent)
-            val events = eventLookupService.getEventLedger("TeamMember", stateId)
-            val teamMemberState = TeamMemberState(objectMapper, events)
-            teamRosterRepository.save(teamMemberState.toView())
-            status = "RESOLVED_ACCEPTED"
-        } else if (status == "DENIED") {
-            val acceptEvent = AcceptInviteEvent()
-            eventDelivery.deliver("TeamMember", "USER_DENIED", stateId, acceptEvent)
-            val events = eventLookupService.getEventLedger("TeamMember", stateId)
-            val teamMemberState = TeamMemberState(objectMapper, events)
-            teamRosterRepository.save(teamMemberState.toView())
-            status = "RESOLVED_DENIED"
-        }
+        eventDelivery.deliver("TeamMember", "USER_INVITED", stateId!!.toDomainEventStateId(), event)
 
         Workflow.await { status.startsWith("RESOLVED") }
+    }
+
+    override fun acceptInvite() {
+        val acceptEvent = AcceptInviteEvent()
+        eventDelivery.deliver("TeamMember", "USER_ACCEPTED", stateId!!.toDomainEventStateId(), acceptEvent)
+        val events = eventLookupService.getEventLedger("TeamMember", stateId!!.toDomainEventStateId())
+        val teamMemberState = TeamMemberState(objectMapper, events)
+        teamRosterRepository.save(teamMemberState.toView())
+        status = "RESOLVED_ACCEPTED"
+    }
+
+    override fun denyInvite() {
+        val denyEvent = AcceptInviteEvent()
+        eventDelivery.deliver("TeamMember", "USER_DENIED", stateId!!.toDomainEventStateId(), denyEvent)
+        val events = eventLookupService.getEventLedger("TeamMember", stateId!!.toDomainEventStateId())
+        val teamMemberState = TeamMemberState(objectMapper, events)
+        teamRosterRepository.save(teamMemberState.toView())
+        status = "RESOLVED_DENIED"
     }
 }
