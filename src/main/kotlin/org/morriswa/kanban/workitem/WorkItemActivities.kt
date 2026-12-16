@@ -16,22 +16,19 @@ interface WorkItemActivities {
     fun getWorkItemId(boardId: UUID): Int
 
     @ActivityMethod
-    fun getStateId(id: WorkItemId): UUID?
+    fun getStateId(id: WorkItemId): String?
 
     @ActivityMethod
-    fun getState(stateId: UUID): WorkItemState?
+    fun getWorkItemState(
+        boardId: UUID,
+        workItemId: Int,
+    ): WorkItemState?
 
     @ActivityMethod
-    fun commitCreateWorkItemEvent(
-        stateId: UUID,
-        event: CreateWorkItemEvent,
-    )
+    fun commitCreateWorkItemEvent(event: CreateWorkItemEvent)
 
     @ActivityMethod
-    fun commitUpdateWorkItemEvent(
-        stateId: UUID,
-        event: UpdateWorkItemEvent,
-    )
+    fun commitUpdateWorkItemEvent(event: UpdateWorkItemEvent)
 }
 
 @Component
@@ -46,11 +43,14 @@ class WorkItemActivitiesImpl(
 
     override fun getWorkItemId(boardId: UUID): Int = workItemViews.getNextWorkItemIdForBoard(boardId) ?: 1
 
-    override fun getStateId(id: WorkItemId): UUID? = workItemViews.getByBoardIdAndWorkItemId(id.boardId, id.workItemId)?.stateId
+    override fun getStateId(id: WorkItemId): String? = workItemViews.getByBoardIdAndWorkItemId(id.boardId, id.workItemId)?.stateId
 
-    override fun getState(stateId: UUID): WorkItemState? {
+    override fun getWorkItemState(
+        boardId: UUID,
+        workItemId: Int,
+    ): WorkItemState? {
         val workItemEvents =
-            eventLookup.getEventLedger("WorkItem", stateId)
+            eventLookup.getEventLedger("WorkItem", "$boardId-$workItemId")
         if (workItemEvents.isEmpty()) {
             return null
         }
@@ -60,12 +60,9 @@ class WorkItemActivitiesImpl(
         )
     }
 
-    override fun commitCreateWorkItemEvent(
-        stateId: UUID,
-        event: CreateWorkItemEvent,
-    ) {
-        eventStream.deliver("WorkItem", "TICKET_CREATED", stateId, event)
-        val events = eventLookup.getEventLedger("WorkItem", stateId)
+    override fun commitCreateWorkItemEvent(event: CreateWorkItemEvent) {
+        eventStream.deliver("WorkItem", "TICKET_CREATED", "${event.boardId}-${event.workItemId}", event)
+        val events = eventLookup.getEventLedger("WorkItem", "${event.boardId}-${event.workItemId}")
         val newItemView =
             WorkItemState(
                 objectMapper,
@@ -75,12 +72,9 @@ class WorkItemActivitiesImpl(
         log.info("Hydrated WorkItemView for workItem: {} on board: {}", newItemView.workItemId, newItemView.boardId)
     }
 
-    override fun commitUpdateWorkItemEvent(
-        stateId: UUID,
-        event: UpdateWorkItemEvent,
-    ) {
-        eventStream.deliver("WorkItem", "TICKET_UPDATED", stateId, event)
-        val events = eventLookup.getEventLedger("WorkItem", stateId)
+    override fun commitUpdateWorkItemEvent(event: UpdateWorkItemEvent) {
+        eventStream.deliver("WorkItem", "TICKET_UPDATED", "${event.boardId}-${event.workItemId}", event)
+        val events = eventLookup.getEventLedger("WorkItem", "${event.boardId}-${event.workItemId}")
         val updatedItemView = WorkItemState(objectMapper, events).toView()
 
         workItemViews.save(updatedItemView)

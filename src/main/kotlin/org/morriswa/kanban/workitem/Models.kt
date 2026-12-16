@@ -39,13 +39,15 @@ data class UpdateWorkItemCommand(
 )
 
 data class UpdateWorkItemEvent(
+    var boardId: UUID,
+    var workItemId: Int,
     var clearFields: List<String> = listOf(),
     var field: String? = null,
     var value: Any? = null,
 ) : Event
 
 data class WorkItem(
-    val stateId: UUID,
+    val stateId: String,
     val boardId: UUID,
     val workItemId: Int,
     var status: String,

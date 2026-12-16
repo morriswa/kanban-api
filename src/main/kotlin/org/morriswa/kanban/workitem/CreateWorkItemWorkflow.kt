@@ -45,9 +45,7 @@ class CreateWorkItemWorkflowImpl : CreateWorkItemWorkflow {
         log.info("Workflow $id started, received CreateWorkItemCommand on board ${command.boardId}")
         workflowState = "RUNNING"
         val workItemId = activities.getWorkItemId(command.boardId)
-        val stateId = activities.getStateId(WorkItemId(command.boardId, workItemId)) ?: UUID.randomUUID()
-        log.info("Workflow $id successfully located work item state $stateId")
-        val state = activities.getState(stateId)
+        val state = activities.getWorkItemState(command.boardId, workItemId)
         if (state != null) {
             throw BadRequestException("bruh this work item already exists")
         }
@@ -63,7 +61,6 @@ class CreateWorkItemWorkflowImpl : CreateWorkItemWorkflow {
             )
         log.info("Workflow $id is delivering TICKET_CREATED event")
         activities.commitCreateWorkItemEvent(
-            stateId,
             event,
         )
         log.info("Workflow $id is completing successfully")

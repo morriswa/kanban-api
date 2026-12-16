@@ -6,7 +6,6 @@ import org.morriswa.eventsourcing.repo.DomainEventRepo
 import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Service
 import tools.jackson.databind.ObjectMapper
-import java.util.UUID
 
 @Service
 class EventDelivery(
@@ -19,7 +18,7 @@ class EventDelivery(
     fun <T> deliver(
         eventDomain: String,
         eventType: String,
-        stateId: UUID,
+        stateId: String,
         event: T,
     ): DomainEvent {
         val persistedEvent =

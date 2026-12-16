@@ -7,6 +7,6 @@ import java.util.UUID
 interface DomainEventRepo : CrudRepository<DomainEvent, UUID> {
     fun getAllByEventDomainAndStateId(
         eventDomain: String,
-        stateId: UUID,
+        stateId: String,
     ): List<DomainEvent>
 }

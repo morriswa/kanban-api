@@ -21,7 +21,7 @@ class DomainEvent(
     @Column(name = "event_domain", nullable = false, updatable = false)
     var eventDomain: String,
     @Column(name = "state_id", nullable = false, updatable = false)
-    var stateId: UUID,
+    var stateId: String,
     @Column(name = "event_type", nullable = false, updatable = false)
     var eventType: String,
     @Generated(event = [EventType.INSERT])

@@ -27,7 +27,7 @@ class WorkItemView(
     @Column(name = "work_item_id", nullable = false, updatable = false)
     var workItemId: Int,
     @Column(name = "state_id", nullable = false, updatable = false)
-    var stateId: UUID,
+    var stateId: String,
     @Column(nullable = false)
     var status: String,
     @Column

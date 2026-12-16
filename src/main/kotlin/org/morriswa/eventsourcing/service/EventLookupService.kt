@@ -3,7 +3,6 @@ package org.morriswa.eventsourcing.service
 import org.morriswa.eventsourcing.entity.DomainEvent
 import org.morriswa.eventsourcing.repo.DomainEventRepo
 import org.springframework.stereotype.Service
-import java.util.UUID
 
 @Service
 class EventLookupService(
@@ -11,6 +10,6 @@ class EventLookupService(
 ) {
     fun getEventLedger(
         eventDomain: String,
-        stateId: UUID,
+        stateId: String,
     ): List<DomainEvent> = domainEvents.getAllByEventDomainAndStateId(eventDomain, stateId).sortedBy { it.dateCommitted }
 }
