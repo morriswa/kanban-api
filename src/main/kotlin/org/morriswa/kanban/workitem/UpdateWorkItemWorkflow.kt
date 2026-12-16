@@ -40,13 +40,13 @@ class UpdateWorkItemWorkflowImpl : UpdateWorkItemWorkflow {
     ) {
         val event =
             UpdateWorkItemEvent(
-                boardId = command.boardId,
-                workItemId = command.workItemId,
                 clearFields = command.clearFields,
                 field = command.field,
                 value = command.value,
             )
         activities.commitUpdateWorkItemEvent(
+            boardId = command.boardId,
+            workItemId = command.workItemId,
             event,
         )
 

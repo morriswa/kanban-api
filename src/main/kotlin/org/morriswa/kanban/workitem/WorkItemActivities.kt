@@ -28,7 +28,11 @@ interface WorkItemActivities {
     fun commitCreateWorkItemEvent(event: CreateWorkItemEvent)
 
     @ActivityMethod
-    fun commitUpdateWorkItemEvent(event: UpdateWorkItemEvent)
+    fun commitUpdateWorkItemEvent(
+        boardId: UUID,
+        workItemId: Int,
+        event: UpdateWorkItemEvent,
+    )
 }
 
 @Component
@@ -72,9 +76,13 @@ class WorkItemActivitiesImpl(
         log.info("Hydrated WorkItemView for workItem: {} on board: {}", newItemView.workItemId, newItemView.boardId)
     }
 
-    override fun commitUpdateWorkItemEvent(event: UpdateWorkItemEvent) {
-        eventStream.deliver("WorkItem", "TICKET_UPDATED", "${event.boardId}-${event.workItemId}", event)
-        val events = eventLookup.getEventLedger("WorkItem", "${event.boardId}-${event.workItemId}")
+    override fun commitUpdateWorkItemEvent(
+        boardId: UUID,
+        workItemId: Int,
+        event: UpdateWorkItemEvent,
+    ) {
+        eventStream.deliver("WorkItem", "TICKET_UPDATED", "$boardId-$workItemId", event)
+        val events = eventLookup.getEventLedger("WorkItem", "$boardId-$workItemId")
         val updatedItemView = WorkItemState(objectMapper, events).toView()
 
         workItemViews.save(updatedItemView)
