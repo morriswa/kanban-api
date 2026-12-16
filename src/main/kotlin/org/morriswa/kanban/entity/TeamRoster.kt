@@ -14,7 +14,9 @@ import java.util.UUID
 data class TeamRosterId(
     var teamId: UUID,
     var userId: UUID,
-) : Serializable
+) : Serializable {
+    fun toDomainEventStateId(): String = "$teamId-$userId"
+}
 
 @Entity
 @Table(name = "team_roster")

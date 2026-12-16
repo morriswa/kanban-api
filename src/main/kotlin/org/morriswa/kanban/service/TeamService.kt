@@ -1,13 +1,17 @@
 package org.morriswa.kanban.service
 
+import io.temporal.client.WorkflowClient
+import io.temporal.client.WorkflowOptions
+import org.morriswa.kanban.config.TemporalTaskQueues.Companion.TEAM_MEMBER_TASK_QUEUE
 import org.morriswa.kanban.entity.Team
-import org.morriswa.kanban.entity.TeamRoster
 import org.morriswa.kanban.exception.BadRequestException
 import org.morriswa.kanban.model.TeamWire
 import org.morriswa.kanban.model.User
 import org.morriswa.kanban.proxy.UserProxy
 import org.morriswa.kanban.repo.TeamRepo
 import org.morriswa.kanban.repo.TeamRosterRepo
+import org.morriswa.kanban.team.AddTeamMemberWorkflow
+import org.morriswa.kanban.team.InviteTeamMemberCommand
 import org.springframework.stereotype.Service
 import java.util.UUID
 
@@ -16,6 +20,7 @@ class TeamService(
     private val teams: TeamRepo,
     private val teamRoster: TeamRosterRepo,
     private val userProxy: UserProxy,
+    private val workflowClient: WorkflowClient,
 ) {
     fun createTeam(
         userId: UUID,
@@ -39,18 +44,31 @@ class TeamService(
         teamId: UUID,
     ): Boolean = teamRoster.existsByTeamIdAndUserId(teamId, userId) || teams.getByTeamId(teamId)?.userId == userId
 
-    fun addMember(
+    fun inviteMember(
         userId: UUID,
         teamId: UUID,
         newMemberEmail: String,
     ) {
         if (!userInTeam(userId, teamId)) {
             throw BadRequestException("User ID $userId does not exist in team $teamId roster")
-        } else {
-            userProxy.getUser(newMemberEmail)?.let {
-                teamRoster.save(TeamRoster(teamId = teamId, userId = it.userId))
-            } ?: throw BadRequestException("Could not find user with email $newMemberEmail")
         }
+        val command =
+            InviteTeamMemberCommand(
+                userId = userId,
+                teamId = teamId,
+                newMemberEmail = newMemberEmail,
+            )
+        val workflowId = UUID.randomUUID()
+        val workflow =
+            workflowClient.newWorkflowStub(
+                AddTeamMemberWorkflow::class.java,
+                WorkflowOptions
+                    .newBuilder()
+                    .setWorkflowId("add-team-member-$workflowId")
+                    .setTaskQueue(TEAM_MEMBER_TASK_QUEUE)
+                    .build(),
+            )
+        WorkflowClient.start { workflow.invite(command) }
     }
 
     fun getMembers(

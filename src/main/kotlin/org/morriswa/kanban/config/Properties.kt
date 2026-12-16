@@ -5,6 +5,7 @@ import org.springframework.boot.context.properties.ConfigurationProperties
 class TemporalTaskQueues {
     companion object {
         const val WORK_ITEM_TASK_QUEUE = "WorkItemTq"
+        const val TEAM_MEMBER_TASK_QUEUE = "TeamMemberTq"
     }
 }
 
