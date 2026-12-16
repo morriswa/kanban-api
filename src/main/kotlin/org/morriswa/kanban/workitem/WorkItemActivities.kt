@@ -38,22 +38,15 @@ interface WorkItemActivities {
 @ActivityImpl(taskQueues = [CreateWorkItemWorkflowImpl.TASK_QUEUE])
 class WorkItemActivitiesImpl(
     private val workItemViews: WorkItemViewRepo,
-    private val workItemStateMap: WorkItemStateMapRepo,
     private val eventStream: EventDelivery,
     private val eventLookup: EventLookupService,
-    private val workItemIds: WorkItemIdService,
     private val objectMapper: ObjectMapper,
 ) : WorkItemActivities {
     private val log = LoggerFactory.getLogger(WorkItemActivities::class.java)
 
-    override fun getWorkItemId(boardId: UUID): Int = workItemIds.next(boardId)
+    override fun getWorkItemId(boardId: UUID): Int = workItemViews.getNextWorkItemIdForBoard(boardId) ?: 1
 
-    override fun getStateId(id: WorkItemId): UUID =
-        workItemStateMap.getByBoardIdAndWorkItemId(id.boardId, id.workItemId)?.stateId
-            ?: run {
-                workItemStateMap.save(WorkItemStateMap(boardId = id.boardId, workItemId = id.workItemId))
-                return requireNotNull(workItemStateMap.getByBoardIdAndWorkItemId(id.boardId, id.workItemId)?.stateId)
-            }
+    override fun getStateId(id: WorkItemId): UUID? = workItemViews.getByBoardIdAndWorkItemId(id.boardId, id.workItemId)?.stateId
 
     override fun getState(stateId: UUID): WorkItemState? {
         val workItemEvents =

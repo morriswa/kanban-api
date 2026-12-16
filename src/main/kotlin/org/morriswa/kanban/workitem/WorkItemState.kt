@@ -35,6 +35,7 @@ class WorkItemState(
 
     fun toView(): WorkItemView =
         WorkItemView(
+            stateId = entityState.stateId,
             boardId = entityState.boardId,
             workItemId = entityState.workItemId,
             status = entityState.status,
@@ -50,6 +51,7 @@ class WorkItemState(
         val payload: CreateWorkItemEvent = objectMapper.readValue(event.data, CreateWorkItemEvent::class.java)
         entityState =
             WorkItem(
+                stateId = requireNotNull(event.stateId),
                 boardId = requireNotNull(payload.boardId),
                 workItemId = requireNotNull(payload.workItemId),
                 status = payload.status,

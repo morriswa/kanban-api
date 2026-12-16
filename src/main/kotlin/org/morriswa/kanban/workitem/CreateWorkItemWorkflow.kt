@@ -45,7 +45,7 @@ class CreateWorkItemWorkflowImpl : CreateWorkItemWorkflow {
         log.info("Workflow $id started, received CreateWorkItemCommand on board ${command.boardId}")
         workflowState = "RUNNING"
         val workItemId = activities.getWorkItemId(command.boardId)
-        val stateId = activities.getStateId(WorkItemId(command.boardId, workItemId)) ?: throw BadRequestException("bye bye")
+        val stateId = activities.getStateId(WorkItemId(command.boardId, workItemId)) ?: UUID.randomUUID()
         log.info("Workflow $id successfully located work item state $stateId")
         val state = activities.getState(stateId)
         if (state != null) {
