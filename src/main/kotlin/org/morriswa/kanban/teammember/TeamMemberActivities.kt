@@ -38,6 +38,12 @@ interface TeamMemberActivities {
         teamId: UUID,
         inviteeUserId: UUID,
     )
+
+    @ActivityMethod
+    fun commitInviteExpiredEvent(
+        teamId: UUID,
+        inviteeUserId: UUID,
+    )
 }
 
 @ActivityImpl(taskQueues = [TEAM_MEMBER_TASK_QUEUE])
@@ -88,5 +94,17 @@ class TeamMemberActivitiesImpl(
         val teamMemberState = TeamMemberState(objectMapper, events)
         teamMemberViews.save(teamMemberState.toView())
         log.info("Team member invite denied for teamId: $teamId, userId: $inviteeUserId")
+    }
+
+    override fun commitInviteExpiredEvent(
+        teamId: UUID,
+        inviteeUserId: UUID,
+    ) {
+        val stateId = TeamMemberId(teamId, inviteeUserId)
+        eventDelivery.deliver("TeamMember", "INVITE_EXPIRED", stateId.toDomainEventStateId(), "null")
+        val events = eventLookupService.getEventLedger("TeamMember", stateId.toDomainEventStateId())
+        val teamMemberState = TeamMemberState(objectMapper, events)
+        teamMemberViews.save(teamMemberState.toView())
+        log.info("Team member invite expired for teamId: $teamId, userId: $inviteeUserId")
     }
 }

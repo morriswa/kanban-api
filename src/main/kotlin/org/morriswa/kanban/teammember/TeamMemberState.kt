@@ -24,6 +24,10 @@ class TeamMemberState(
                 handleDenyInviteEvent(event)
             }
 
+            "INVITE_EXPIRED" -> {
+                handleDenyInviteEvent(event)
+            }
+
             else -> {
                 throw IllegalArgumentException(event.eventType)
             }

@@ -50,6 +50,7 @@ class AddTeamMemberWorkflowImpl : AddTeamMemberWorkflow {
 
         Workflow.await { status.startsWith("RESOLVED") || dateInvited.plus(Duration.ofDays(1)).isBefore(Instant.now()) }
         if (!status.startsWith("RESOLVED")) {
+            activities.commitInviteExpiredEvent(requireNotNull(stateId).teamId, requireNotNull(stateId).userId)
             status = "RESOLVED_EXPIRED"
         }
     }
