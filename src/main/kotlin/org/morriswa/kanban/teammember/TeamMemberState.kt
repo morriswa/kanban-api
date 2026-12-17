@@ -51,6 +51,7 @@ class TeamMemberState(
             dateJoined = entityState.dateJoined,
             dateInvited = entityState.dateInvited,
             invitedBy = entityState.invitedBy,
+            inviteId = entityState.inviteId,
         )
 
     fun handleInviteTeamMemberEvent(event: DomainEvent) {
@@ -64,6 +65,7 @@ class TeamMemberState(
                 dateJoined = null,
                 dateInvited = event.dateCommitted ?: Instant.now(),
                 invitedBy = payload.initiatingUserId,
+                inviteId = payload.inviteId,
             )
     }
 

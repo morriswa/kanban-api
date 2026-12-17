@@ -42,6 +42,24 @@ class TeamsController(
         return ResponseEntity.noContent().build()
     }
 
+    @PostMapping("/team/{teamId}/accept-invite")
+    fun acceptInvite(
+        @RequestHeader(Headers.USER_ID) userId: UUID,
+        @PathVariable teamId: UUID,
+    ): ResponseEntity<Void> {
+        teamService.acceptInvite(userId, teamId)
+        return ResponseEntity.noContent().build()
+    }
+
+    @PostMapping("/team/{teamId}/deny-invite")
+    fun denyInvite(
+        @RequestHeader(Headers.USER_ID) userId: UUID,
+        @PathVariable teamId: UUID,
+    ): ResponseEntity<Void> {
+        teamService.denyInvite(userId, teamId)
+        return ResponseEntity.noContent().build()
+    }
+
     @GetMapping("/team/{teamId}/members")
     fun getMembers(
         @RequestHeader(Headers.USER_ID) userId: UUID,

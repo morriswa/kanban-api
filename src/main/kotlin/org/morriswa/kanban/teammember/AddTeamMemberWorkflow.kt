@@ -43,6 +43,7 @@ class AddTeamMemberWorkflowImpl : AddTeamMemberWorkflow {
             InviteTeamMemberEvent(
                 initiatingUserId = command.userId,
                 inviteeUserId = userId,
+                inviteId = command.inviteId,
                 teamId = command.teamId,
                 message = command.message,
             )

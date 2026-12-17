@@ -6,20 +6,20 @@ import java.util.UUID
 data class InviteTeamMemberCommand(
     val userId: UUID,
     val teamId: UUID,
+    val inviteId: UUID,
     val newMemberEmail: String,
     val message: String? = null,
 )
 
-class InviteTeamMemberEvent(
+data class InviteTeamMemberEvent(
     val initiatingUserId: UUID,
     val inviteeUserId: UUID,
+    val inviteId: UUID,
     val teamId: UUID,
     val message: String? = null,
 )
 
-class AcceptInviteEvent
-
-class TeamMember(
+data class TeamMember(
     val teamId: UUID,
     val userId: UUID,
     var role: String,
@@ -27,4 +27,5 @@ class TeamMember(
     var dateJoined: Instant? = null,
     var dateInvited: Instant,
     val invitedBy: UUID,
+    val inviteId: UUID,
 )

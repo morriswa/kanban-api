@@ -51,13 +51,15 @@ class TeamService(
         if (!userInTeam(userId, teamId)) {
             throw BadRequestException("User ID $userId does not exist in team $teamId roster")
         }
+
+        val workflowId = UUID.randomUUID()
         val command =
             InviteTeamMemberCommand(
                 userId = userId,
                 teamId = teamId,
                 newMemberEmail = newMemberEmail,
+                inviteId = workflowId,
             )
-        val workflowId = UUID.randomUUID()
         val workflow =
             workflowClient.newWorkflowStub(
                 AddTeamMemberWorkflow::class.java,
@@ -93,5 +95,31 @@ class TeamService(
                 }
             }
         return usersTeams + memberOfTeams
+    }
+
+    fun acceptInvite(
+        userId: UUID,
+        teamId: UUID,
+    ) {
+        val inviteId = teamMemberService.getInviteIdForTeamIdAndUserId(teamId, userId)
+        val workflow =
+            workflowClient.newWorkflowStub(
+                AddTeamMemberWorkflow::class.java,
+                "add-team-member-$inviteId",
+            )
+        workflow.acceptInvite()
+    }
+
+    fun denyInvite(
+        userId: UUID,
+        teamId: UUID,
+    ) {
+        val inviteId = teamMemberService.getInviteIdForTeamIdAndUserId(teamId, userId)
+        val workflow =
+            workflowClient.newWorkflowStub(
+                AddTeamMemberWorkflow::class.java,
+                "add-team-member-$inviteId",
+            )
+        workflow.denyInvite()
     }
 }
