@@ -23,9 +23,6 @@ interface AddTeamMemberWorkflow {
     @SignalMethod
     fun denyInvite()
 
-    @SignalMethod
-    fun inviteExpired()
-
     @QueryMethod
     fun getWorkflowStatus(): String
 }
@@ -66,7 +63,7 @@ class AddTeamMemberWorkflowImpl : AddTeamMemberWorkflow {
             )
         dateInvited = activities.commitInviteTeamMemberEvent(event)
 
-        Workflow.await { status.startsWith("RESOLVED") || dateInvited?.plus(Duration.ofDays(1))?.isBefore(Instant.now()) == true }
+        Workflow.await(Duration.ofDays(1)) { status.startsWith("RESOLVED") }
         if (!status.startsWith("RESOLVED")) {
             inviteExpired()
         }
@@ -82,10 +79,10 @@ class AddTeamMemberWorkflowImpl : AddTeamMemberWorkflow {
         status = "RESOLVED_DENIED"
     }
 
-    override fun inviteExpired() {
+    override fun getWorkflowStatus(): String = status
+
+    private fun inviteExpired() {
         activities.commitInviteExpiredEvent(requireNotNull(teamId), requireNotNull(userId))
         status = "RESOLVED_EXPIRED"
     }
-
-    override fun getWorkflowStatus(): String = status
 }

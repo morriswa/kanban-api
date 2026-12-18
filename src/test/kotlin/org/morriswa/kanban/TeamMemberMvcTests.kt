@@ -2,6 +2,7 @@ package org.morriswa.kanban
 
 import io.temporal.client.WorkflowClient
 import io.temporal.client.WorkflowStub
+import io.temporal.testing.TestWorkflowEnvironment
 import net.bytebuddy.utility.RandomString
 import org.assertj.core.api.Assertions.assertThat
 import org.awaitility.Awaitility.await
@@ -9,6 +10,7 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNotNull
 import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.mockito.Mockito.`when`
 import org.morriswa.kanban.controller.Headers
@@ -18,6 +20,7 @@ import org.morriswa.kanban.proxy.UserProxy
 import org.morriswa.kanban.repo.TeamMemberViewRepo
 import org.morriswa.kanban.teammember.AddTeamMemberWorkflow
 import org.springframework.beans.factory.annotation.Autowired
+import org.springframework.context.ConfigurableApplicationContext
 import org.springframework.http.HttpStatus
 import org.springframework.http.MediaType
 import org.springframework.test.context.bean.override.mockito.MockitoBean
@@ -37,7 +40,19 @@ class TeamMemberMvcTests : TestBed() {
     private lateinit var userProxy: UserProxy
 
     @Autowired
-    lateinit var workflowClient: WorkflowClient
+    private lateinit var workflowClient: WorkflowClient
+
+    @Autowired
+    private lateinit var applicationContext: ConfigurableApplicationContext
+
+    @Autowired
+    private lateinit var testWorkflowEnvironment: TestWorkflowEnvironment
+
+    @BeforeEach
+    fun setUp() {
+        // Required so Temporal Spring Boot workers start polling the test environment
+        applicationContext.start()
+    }
 
     private fun setupUser(
         userId: UUID,
@@ -280,8 +295,7 @@ class TeamMemberMvcTests : TestBed() {
         }
 
         val workflow = workflowClient.newWorkflowStub(AddTeamMemberWorkflow::class.java, "add-team-member-$workflowId")
-        workflow.inviteExpired()
-
+        testWorkflowEnvironment.sleep(Duration.ofDays(1))
         WorkflowStub.fromTyped(workflow).getResult(Void::class.java)
 
         assertEquals(
