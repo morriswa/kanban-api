@@ -1,10 +1,13 @@
 package org.morriswa.kanban
 
+import io.temporal.client.WorkflowClient
+import io.temporal.client.WorkflowStub
 import net.bytebuddy.utility.RandomString
 import org.assertj.core.api.Assertions.assertThat
 import org.awaitility.Awaitility.await
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertNotNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.mockito.Mockito.`when`
@@ -12,6 +15,8 @@ import org.morriswa.kanban.controller.Headers
 import org.morriswa.kanban.entity.Team
 import org.morriswa.kanban.model.User
 import org.morriswa.kanban.proxy.UserProxy
+import org.morriswa.kanban.repo.TeamMemberViewRepo
+import org.morriswa.kanban.teammember.AddTeamMemberWorkflow
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.http.HttpStatus
 import org.springframework.http.MediaType
@@ -25,8 +30,14 @@ class TeamMemberMvcTests : TestBed() {
     @Autowired
     private lateinit var mvc: MockMvcTester
 
+    @Autowired
+    private lateinit var teamMemberViews: TeamMemberViewRepo
+
     @MockitoBean
     private lateinit var userProxy: UserProxy
+
+    @Autowired
+    lateinit var workflowClient: WorkflowClient
 
     private fun setupUser(
         userId: UUID,
@@ -234,5 +245,54 @@ class TeamMemberMvcTests : TestBed() {
         assertEquals(1, memberUserIds.size)
         assertTrue(memberUserIds.contains(invitingUserId))
         assertFalse(memberUserIds.contains(inviteeUserId))
+    }
+
+    @Test
+    fun inviteUserToTeamAndItTimesOut() {
+        val invitingUserId = UUID.randomUUID()
+        val invitingUserEmail = RandomString.make(20)
+        setupUser(invitingUserId, invitingUserEmail)
+        val teamName = RandomString.make(20)
+        assertThat(
+            mvcPostTeams(invitingUserId, teamName),
+        ).hasStatus(HttpStatus.NO_CONTENT)
+        val teamId =
+            mvcGetTeams(invitingUserId)
+                .exchange()
+                .response
+                .contentAsString
+                .let { objectMapper.readValue(it, object : TypeReference<List<Team>>() {}) }
+                .first()
+                .teamId!!
+
+        val inviteeUserId = UUID.randomUUID()
+        val inviteeEmail = RandomString.make(20)
+        setupUser(inviteeUserId, inviteeEmail)
+
+        assertThat(
+            mvcPostInviteMember(invitingUserId, teamId, inviteeEmail),
+        ).hasStatus(HttpStatus.NO_CONTENT)
+
+        var workflowId: UUID? = null
+        await().atMost(Duration.ofSeconds(5)).untilAsserted {
+            workflowId = teamMemberViews.getByTeamIdAndUserId(teamId, inviteeUserId)?.inviteId
+            assertNotNull(workflowId)
+        }
+
+        val workflow = workflowClient.newWorkflowStub(AddTeamMemberWorkflow::class.java, "add-team-member-$workflowId")
+        workflow.inviteExpired()
+
+        WorkflowStub.fromTyped(workflow).getResult(Void::class.java)
+
+        assertEquals(
+            "RESOLVED_EXPIRED",
+            workflow.getWorkflowStatus(),
+        )
+
+        val inviteIdFromService = teamMemberViews.getByTeamIdAndUserId(teamId, inviteeUserId)
+        assertEquals(
+            "DENIED",
+            inviteIdFromService?.status,
+        )
     }
 }

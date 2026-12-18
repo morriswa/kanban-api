@@ -61,11 +61,12 @@ class TeamMemberActivitiesImpl(
         eventDelivery.deliver("TeamMember", "USER_INVITED", stateId.toDomainEventStateId(), event)
         val events = eventLookupService.getEventLedger("TeamMember", stateId.toDomainEventStateId())
         val teamMemberState = TeamMemberState(objectMapper, events)
-        teamMemberViews.save(teamMemberState.toView())
+        val teamMemberView = teamMemberState.toView()
+        teamMemberViews.save(teamMemberView)
         log.info(
             "Team member userId: ${event.initiatingUserId} invited user userId: ${event.inviteeUserId} to team teamId: ${event.teamId}",
         )
-        return teamMemberState.getCurrentState().dateInvited
+        return teamMemberView.dateInvited
     }
 
     override fun commitAcceptInviteEvent(

@@ -2,6 +2,7 @@ package org.morriswa.kanban.teammember
 
 import io.temporal.activity.ActivityOptions
 import io.temporal.spring.boot.WorkflowImpl
+import io.temporal.workflow.QueryMethod
 import io.temporal.workflow.SignalMethod
 import io.temporal.workflow.Workflow
 import io.temporal.workflow.WorkflowInterface
@@ -21,6 +22,12 @@ interface AddTeamMemberWorkflow {
 
     @SignalMethod
     fun denyInvite()
+
+    @SignalMethod
+    fun inviteExpired()
+
+    @QueryMethod
+    fun getWorkflowStatus(): String
 }
 
 @WorkflowImpl(taskQueues = [TEAM_MEMBER_TASK_QUEUE])
@@ -29,6 +36,7 @@ class AddTeamMemberWorkflowImpl : AddTeamMemberWorkflow {
     var workflowId: UUID? = null
     var teamId: UUID? = null
     var userId: UUID? = null
+    var dateInvited: Instant? = null
 
     val activities: TeamMemberActivities =
         Workflow.newActivityStub(
@@ -56,12 +64,11 @@ class AddTeamMemberWorkflowImpl : AddTeamMemberWorkflow {
                 teamId = command.teamId,
                 message = command.message,
             )
-        val dateInvited = activities.commitInviteTeamMemberEvent(event)
+        dateInvited = activities.commitInviteTeamMemberEvent(event)
 
-        Workflow.await { status.startsWith("RESOLVED") || dateInvited.plus(Duration.ofDays(1)).isBefore(Instant.now()) }
+        Workflow.await { status.startsWith("RESOLVED") || dateInvited?.plus(Duration.ofDays(1))?.isBefore(Instant.now()) == true }
         if (!status.startsWith("RESOLVED")) {
-            activities.commitInviteExpiredEvent(requireNotNull(teamId), requireNotNull(userId))
-            status = "RESOLVED_EXPIRED"
+            inviteExpired()
         }
     }
 
@@ -74,4 +81,11 @@ class AddTeamMemberWorkflowImpl : AddTeamMemberWorkflow {
         activities.commitDenyInviteEvent(requireNotNull(teamId), requireNotNull(userId))
         status = "RESOLVED_DENIED"
     }
+
+    override fun inviteExpired() {
+        activities.commitInviteExpiredEvent(requireNotNull(teamId), requireNotNull(userId))
+        status = "RESOLVED_EXPIRED"
+    }
+
+    override fun getWorkflowStatus(): String = status
 }
