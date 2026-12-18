@@ -32,13 +32,31 @@ class TeamsController(
         @RequestHeader(Headers.USER_ID) userId: UUID,
     ): ResponseEntity<List<Team>> = ResponseEntity.ok(teamService.getTeams(userId))
 
-    @PostMapping("/team/{teamId}/members")
-    fun addMember(
+    @PostMapping("/team/{teamId}/invite")
+    fun inviteMember(
         @RequestHeader(Headers.USER_ID) userId: UUID,
         @PathVariable teamId: UUID,
         @RequestBody request: GenericMessage,
     ): ResponseEntity<Void> {
-        teamService.addMember(userId, teamId, request.message)
+        teamService.inviteMember(userId, teamId, request.message)
+        return ResponseEntity.noContent().build()
+    }
+
+    @PostMapping("/team/{teamId}/accept-invite")
+    fun acceptInvite(
+        @RequestHeader(Headers.USER_ID) userId: UUID,
+        @PathVariable teamId: UUID,
+    ): ResponseEntity<Void> {
+        teamService.acceptInvite(userId, teamId)
+        return ResponseEntity.noContent().build()
+    }
+
+    @PostMapping("/team/{teamId}/deny-invite")
+    fun denyInvite(
+        @RequestHeader(Headers.USER_ID) userId: UUID,
+        @PathVariable teamId: UUID,
+    ): ResponseEntity<Void> {
+        teamService.denyInvite(userId, teamId)
         return ResponseEntity.noContent().build()
     }
 
@@ -46,7 +64,10 @@ class TeamsController(
     fun getMembers(
         @RequestHeader(Headers.USER_ID) userId: UUID,
         @PathVariable teamId: UUID,
-    ): ResponseEntity<List<User>> = ResponseEntity.ok(teamService.getMembers(userId, teamId))
+    ): ResponseEntity<List<User>> {
+        val members: List<User> = teamService.getMembers(userId, teamId)
+        return ResponseEntity.ok(members)
+    }
 
     @GetMapping("/team/{teamId}")
     fun getTeamDetails(

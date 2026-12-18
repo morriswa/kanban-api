@@ -13,7 +13,7 @@ spring:
       target: 127.0.0.1:7233
     workers-auto-discovery:
       workflow-packages:
-        - org.morriswa.kanban.workitem
+        - org.morriswa.kanban
       register-activity-beans: true
 
 server.port: 8008
