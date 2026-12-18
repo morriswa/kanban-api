@@ -64,7 +64,10 @@ class TeamsController(
     fun getMembers(
         @RequestHeader(Headers.USER_ID) userId: UUID,
         @PathVariable teamId: UUID,
-    ): ResponseEntity<List<User>> = ResponseEntity.ok(teamService.getMembers(userId, teamId))
+    ): ResponseEntity<List<User>> {
+        val members: List<User> = teamService.getMembers(userId, teamId)
+        return ResponseEntity.ok(members)
+    }
 
     @GetMapping("/team/{teamId}")
     fun getTeamDetails(

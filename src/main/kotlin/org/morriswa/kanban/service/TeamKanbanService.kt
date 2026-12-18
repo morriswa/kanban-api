@@ -12,7 +12,7 @@ import java.util.UUID
 @Service
 class TeamKanbanService(
     private val boards: KanbanBoardRepo,
-    private val teamService: TeamService,
+    private val teamMemberService: TeamMemberService,
     private val workItemService: WorkItemService,
 ) {
     private val log = LoggerFactory.getLogger(javaClass)
@@ -22,7 +22,7 @@ class TeamKanbanService(
         teamId: UUID,
         request: KanbanBoard,
     ): KanbanBoard? {
-        if (!teamService.userInTeam(userId, teamId)) {
+        if (!teamMemberService.isMember(teamId, userId)) {
             throw BadRequestException("User ID $userId does not exist in team $teamId")
         }
         val newTeamBoard = KanbanBoard(teamId = teamId, name = request.name)
@@ -35,7 +35,7 @@ class TeamKanbanService(
         userId: UUID,
         teamId: UUID,
     ): List<KanbanBoard> {
-        if (!teamService.userInTeam(userId, teamId)) {
+        if (!teamMemberService.isMember(teamId, userId)) {
             throw BadRequestException("User ID $userId does not exist in team $teamId")
         }
         return boards.getAllByTeamId(teamId)
@@ -46,7 +46,7 @@ class TeamKanbanService(
         teamId: UUID,
         boardId: UUID,
     ): KanbanBoard? {
-        if (!teamService.userInTeam(userId, teamId)) {
+        if (!teamMemberService.isMember(teamId, userId)) {
             throw BadRequestException("User ID $userId does not exist in team $teamId")
         }
         return boards.getByBoardIdAndTeamId(boardId, teamId)
@@ -57,7 +57,7 @@ class TeamKanbanService(
         teamId: UUID,
         boardId: UUID,
     ): List<WorkItem> {
-        if (!teamService.userInTeam(userId, teamId)) {
+        if (!teamMemberService.isMember(teamId, userId)) {
             throw BadRequestException("User ID $userId does not exist in team $teamId")
         }
         return workItemService.getAll(boardId)
@@ -69,7 +69,7 @@ class TeamKanbanService(
         boardId: UUID,
         request: CreateWorkItemRequest,
     ) {
-        if (!teamService.userInTeam(userId, teamId)) {
+        if (!teamMemberService.isMember(teamId, userId)) {
             throw BadRequestException("User ID $userId does not exist in team $teamId")
         }
         boards.getByBoardIdAndTeamId(boardId, teamId)?.let { board ->
@@ -87,7 +87,7 @@ class TeamKanbanService(
         boardId: UUID,
         workItemId: Int,
     ): WorkItem? {
-        if (!teamService.userInTeam(userId, teamId)) {
+        if (!teamMemberService.isMember(teamId, userId)) {
             throw BadRequestException("User ID $userId does not exist in team $teamId")
         }
         return boards.getByBoardIdAndTeamId(boardId, teamId)?.let { board ->
@@ -103,7 +103,7 @@ class TeamKanbanService(
         field: String,
         message: String,
     ) {
-        if (!teamService.userInTeam(userId, teamId)) {
+        if (!teamMemberService.isMember(teamId, userId)) {
             throw BadRequestException("User ID $userId does not exist in team $teamId")
         }
         boards.getByBoardIdAndTeamId(boardId, teamId)?.let { board ->

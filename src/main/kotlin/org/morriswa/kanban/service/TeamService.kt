@@ -35,23 +35,18 @@ class TeamService(
         userId: UUID,
         teamId: UUID,
     ): Team? =
-        if (!userInTeam(userId, teamId)) {
+        if (!teamMemberService.isMember(teamId, userId)) {
             throw BadRequestException("User ID $userId does not exist in team $teamId roster")
         } else {
             teams.getByTeamId(teamId)
         }
-
-    fun userInTeam(
-        userId: UUID,
-        teamId: UUID,
-    ): Boolean = teamMemberService.isMember(teamId, userId) || teams.getByTeamId(teamId)?.userId == userId
 
     fun inviteMember(
         userId: UUID,
         teamId: UUID,
         newMemberEmail: String,
     ) {
-        if (!userInTeam(userId, teamId)) {
+        if (!teamMemberService.isMember(teamId, userId)) {
             throw BadRequestException("User ID $userId does not exist in team $teamId roster")
         }
 
@@ -80,11 +75,10 @@ class TeamService(
         userId: UUID,
         teamId: UUID,
     ): List<User> {
-        if (!userInTeam(userId, teamId)) {
+        if (!teamMemberService.isMember(teamId, userId)) {
             throw BadRequestException("User ID $userId does not exist in team $teamId roster")
         } else {
-            val roster = teamMemberService.getAllByTeamId(teamId)
-            val teamMemberIds = roster.map { it.userId }
+            val teamMemberIds = teamMemberService.getAllByTeamId(teamId)
             return userProxy.getUserAccounts(teamMemberIds)
         }
     }
