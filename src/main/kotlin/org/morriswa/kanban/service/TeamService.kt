@@ -11,6 +11,7 @@ import org.morriswa.kanban.proxy.UserProxy
 import org.morriswa.kanban.repo.TeamRepo
 import org.morriswa.kanban.teammember.AddTeamMemberWorkflow
 import org.morriswa.kanban.teammember.InviteTeamMemberCommand
+import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Service
 import java.util.UUID
 
@@ -21,6 +22,8 @@ class TeamService(
     private val teamMemberService: TeamMemberService,
     private val workflowClient: WorkflowClient,
 ) {
+    private val log = LoggerFactory.getLogger(javaClass)
+
     fun createTeam(
         userId: UUID,
         request: TeamWire,
@@ -69,6 +72,7 @@ class TeamService(
                     .setTaskQueue(TEAM_MEMBER_TASK_QUEUE)
                     .build(),
             )
+        log.info("Starting invite $workflowId")
         WorkflowClient.start { workflow.invite(command) }
     }
 
@@ -89,7 +93,7 @@ class TeamService(
         val usersTeams = teams.getAllByUserId(userId)
         val memberOfTeams =
             teamMemberService.getAllByUserId(userId).map {
-                it.teamId!!.let { teamId ->
+                requireNotNull(it.teamId).let { teamId ->
                     teams.getByTeamId(teamId)
                         ?: throw RuntimeException("Team $teamId does not exist, but there are roster records...")
                 }
@@ -101,7 +105,9 @@ class TeamService(
         userId: UUID,
         teamId: UUID,
     ) {
-        val inviteId = teamMemberService.getInviteIdForTeamIdAndUserId(teamId, userId)
+        val inviteId =
+            teamMemberService.getInviteIdForTeamIdAndUserId(teamId, userId)
+                ?: throw BadRequestException("No invite found for user $userId to team $teamId")
         val workflow =
             workflowClient.newWorkflowStub(
                 AddTeamMemberWorkflow::class.java,
@@ -114,7 +120,9 @@ class TeamService(
         userId: UUID,
         teamId: UUID,
     ) {
-        val inviteId = teamMemberService.getInviteIdForTeamIdAndUserId(teamId, userId)
+        val inviteId =
+            teamMemberService.getInviteIdForTeamIdAndUserId(teamId, userId)
+                ?: throw BadRequestException("No invite found for user $userId to team $teamId")
         val workflow =
             workflowClient.newWorkflowStub(
                 AddTeamMemberWorkflow::class.java,

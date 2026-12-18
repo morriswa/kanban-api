@@ -10,10 +10,14 @@ import java.time.Instant
 import java.util.UUID
 
 data class TeamMemberId(
-    var teamId: UUID,
-    var userId: UUID,
+    var teamId: UUID? = null,
+    var userId: UUID? = null,
 ) : Serializable {
-    fun toDomainEventStateId(): String = "$teamId-$userId"
+    fun toDomainEventStateId(): String {
+        require(teamId != null) { "teamId must not be null" }
+        require(userId != null) { "userId must not be null" }
+        return "$teamId-$userId"
+    }
 }
 
 @Table(name = "team_member_view")

@@ -9,4 +9,8 @@ interface TeamMemberViewRepo : JpaRepository<TeamMemberView, UUID> {
         teamId: UUID,
         userId: UUID,
     ): TeamMemberView?
+
+    fun getAllByTeamId(teamId: UUID): List<TeamMemberView>
+
+    fun getAllByUserId(userId: UUID): List<TeamMemberView>
 }

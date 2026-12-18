@@ -32,7 +32,7 @@ class TeamsController(
         @RequestHeader(Headers.USER_ID) userId: UUID,
     ): ResponseEntity<List<Team>> = ResponseEntity.ok(teamService.getTeams(userId))
 
-    @PostMapping("/team/{teamId}/members")
+    @PostMapping("/team/{teamId}/invite")
     fun inviteMember(
         @RequestHeader(Headers.USER_ID) userId: UUID,
         @PathVariable teamId: UUID,

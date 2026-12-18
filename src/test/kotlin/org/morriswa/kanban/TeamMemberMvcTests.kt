@@ -1,0 +1,148 @@
+package org.morriswa.kanban
+
+import net.bytebuddy.utility.RandomString
+import org.assertj.core.api.Assertions.assertThat
+import org.awaitility.Awaitility.await
+import org.junit.jupiter.api.Test
+import org.mockito.Mockito.`when`
+import org.morriswa.kanban.controller.Headers
+import org.morriswa.kanban.entity.Team
+import org.morriswa.kanban.model.User
+import org.morriswa.kanban.proxy.UserProxy
+import org.springframework.beans.factory.annotation.Autowired
+import org.springframework.http.HttpStatus
+import org.springframework.http.MediaType
+import org.springframework.test.context.bean.override.mockito.MockitoBean
+import org.springframework.test.web.servlet.assertj.MockMvcTester
+import tools.jackson.core.type.TypeReference
+import java.time.Duration
+import java.util.UUID
+
+class TeamMemberMvcTests : TestBed() {
+    @Autowired
+    private lateinit var mvc: MockMvcTester
+
+    @MockitoBean
+    private lateinit var userProxy: UserProxy
+
+    private fun setupUserProxy(
+        userId: UUID,
+        email: String,
+        displayName: String = RandomString.make(20),
+        profileImageURL: String? = null,
+    ) {
+        `when`(userProxy.getUser(email)).thenReturn(
+            User(
+                userId = userId,
+                email = email,
+                displayName = displayName,
+                profileImageURL = profileImageURL,
+            ),
+        )
+    }
+
+    private fun mvcPostTeams(
+        userId: UUID,
+        teamName: String,
+    ): MockMvcTester.MockMvcRequestBuilder =
+        mvc
+            .post()
+            .uri(
+                "/teams",
+            ).header(Headers.USER_ID, userId)
+            .content(objectMapper.writeValueAsString(mapOf("teamName" to teamName)))
+            .contentType(MediaType.APPLICATION_JSON)
+            .accept(MediaType.APPLICATION_JSON)
+
+    private fun mvcGetTeams(userId: UUID): MockMvcTester.MockMvcRequestBuilder =
+        mvc
+            .get()
+            .uri(
+                "/teams",
+            ).header(Headers.USER_ID, userId)
+            .contentType(MediaType.APPLICATION_JSON)
+            .accept(MediaType.APPLICATION_JSON)
+
+    private fun mvcGetTeamMembers(
+        teamId: UUID,
+        userId: UUID,
+    ): MockMvcTester.MockMvcRequestBuilder =
+        mvc
+            .get()
+            .uri(
+                "/team/$teamId/members",
+            ).header(Headers.USER_ID, userId)
+            .contentType(MediaType.APPLICATION_JSON)
+            .accept(MediaType.APPLICATION_JSON)
+
+    private fun mvcPostInviteMember(
+        invitingUserId: UUID,
+        teamId: UUID,
+        inviteeEmail: String,
+    ): MockMvcTester.MockMvcRequestBuilder =
+        mvc
+            .post()
+            .uri(
+                "/team/$teamId/invite",
+            ).header(Headers.USER_ID, invitingUserId)
+            .content(objectMapper.writeValueAsString(mapOf("message" to inviteeEmail)))
+            .contentType(MediaType.APPLICATION_JSON)
+            .accept(MediaType.APPLICATION_JSON)
+
+    private fun mvcPostAcceptInvite(
+        userId: UUID,
+        teamId: UUID,
+    ): MockMvcTester.MockMvcRequestBuilder =
+        mvc
+            .post()
+            .uri(
+                "/team/$teamId/accept-invite",
+            ).header(Headers.USER_ID, userId)
+            .contentType(MediaType.APPLICATION_JSON)
+            .accept(MediaType.APPLICATION_JSON)
+
+    @Test
+    fun inviteUserToTeamAndTheyAccept() {
+        val invitingUserId = UUID.randomUUID()
+        val invitingUserEmail = RandomString.make(20)
+        setupUserProxy(invitingUserId, invitingUserEmail)
+        val teamName = RandomString.make(20)
+        assertThat(
+            mvcPostTeams(invitingUserId, teamName),
+        ).hasStatus(HttpStatus.NO_CONTENT)
+        val teamId =
+            mvcGetTeams(invitingUserId)
+                .exchange()
+                .response
+                .contentAsString
+                .let { objectMapper.readValue(it, object : TypeReference<List<Team>>() {}) }
+                .first()
+                .teamId!!
+
+        val inviteeUserId = UUID.randomUUID()
+        val inviteeEmail = RandomString.make(20)
+        setupUserProxy(inviteeUserId, inviteeEmail)
+        assertThat(
+            mvcPostInviteMember(invitingUserId, teamId, inviteeEmail),
+        ).hasStatus(HttpStatus.NO_CONTENT)
+
+        await()
+            .atMost(Duration.ofSeconds(20))
+            .pollInterval(Duration.ofSeconds(1))
+            .untilAsserted {
+                assertThat(
+                    mvcPostAcceptInvite(inviteeUserId, teamId),
+                ).hasStatus(HttpStatus.NO_CONTENT)
+            }
+
+        val memberUsers: List<User> =
+            mvcGetTeamMembers(teamId, invitingUserId)
+                .exchange()
+                .mvcResult.response.contentAsString
+                .let { objectMapper.readValue(it, object : TypeReference<List<User>>() {}) }
+        val memberUserIds = memberUsers.map { it.userId }
+        assertThat {
+            memberUserIds.contains(invitingUserId) && memberUserIds.contains(inviteeUserId)
+        }
+    }
+}

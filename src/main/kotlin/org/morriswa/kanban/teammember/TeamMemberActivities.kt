@@ -11,6 +11,7 @@ import org.morriswa.kanban.model.User
 import org.morriswa.kanban.proxy.UserProxy
 import org.morriswa.kanban.repo.TeamMemberViewRepo
 import org.slf4j.LoggerFactory
+import org.springframework.stereotype.Component
 import tools.jackson.databind.ObjectMapper
 import java.time.Instant
 import java.util.UUID
@@ -21,11 +22,7 @@ interface TeamMemberActivities {
     fun getUserByEmail(email: String): User?
 
     @ActivityMethod
-    fun commitInviteTeamMemberEvent(
-        teamId: UUID,
-        inviteeUserId: UUID,
-        event: InviteTeamMemberEvent,
-    ): Instant
+    fun commitInviteTeamMemberEvent(event: InviteTeamMemberEvent): Instant
 
     @ActivityMethod
     fun commitAcceptInviteEvent(
@@ -46,6 +43,7 @@ interface TeamMemberActivities {
     )
 }
 
+@Component
 @ActivityImpl(taskQueues = [TEAM_MEMBER_TASK_QUEUE])
 class TeamMemberActivitiesImpl(
     private val userProxy: UserProxy,
@@ -58,17 +56,15 @@ class TeamMemberActivitiesImpl(
 
     override fun getUserByEmail(email: String): User? = userProxy.getUser(email)
 
-    override fun commitInviteTeamMemberEvent(
-        teamId: UUID,
-        inviteeUserId: UUID,
-        event: InviteTeamMemberEvent,
-    ): Instant {
-        val stateId = TeamMemberId(teamId, inviteeUserId)
-        eventDelivery.deliver("TeamMember", "USER_INVITED", stateId.toDomainEventStateId(), "null")
+    override fun commitInviteTeamMemberEvent(event: InviteTeamMemberEvent): Instant {
+        val stateId = TeamMemberId(event.teamId, event.inviteeUserId)
+        eventDelivery.deliver("TeamMember", "USER_INVITED", stateId.toDomainEventStateId(), event)
         val events = eventLookupService.getEventLedger("TeamMember", stateId.toDomainEventStateId())
         val teamMemberState = TeamMemberState(objectMapper, events)
         teamMemberViews.save(teamMemberState.toView())
-        log.info("Team member userId: ${event.initiatingUserId} invited user userId: $inviteeUserId to team teamId: $teamId")
+        log.info(
+            "Team member userId: ${event.initiatingUserId} invited user userId: ${event.inviteeUserId} to team teamId: ${event.teamId}",
+        )
         return teamMemberState.getCurrentState().dateInvited
     }
 
@@ -77,6 +73,7 @@ class TeamMemberActivitiesImpl(
         inviteeUserId: UUID,
     ) {
         val stateId = TeamMemberId(teamId, inviteeUserId)
+        log.info("Committing accept invite event for teamId: $teamId, userId: $inviteeUserId")
         eventDelivery.deliver("TeamMember", "USER_ACCEPTED", stateId.toDomainEventStateId(), "null")
         val events = eventLookupService.getEventLedger("TeamMember", stateId.toDomainEventStateId())
         val teamMemberState = TeamMemberState(objectMapper, events)
