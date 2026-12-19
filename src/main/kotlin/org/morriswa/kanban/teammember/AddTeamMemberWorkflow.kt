@@ -15,6 +15,13 @@ import java.util.UUID
 @WorkflowInterface
 interface AddTeamMemberWorkflow {
     @WorkflowMethod
+    fun startWorkflow(
+        workflowId: UUID,
+        teamId: UUID,
+        inviteeUserId: UUID,
+    )
+
+    @SignalMethod
     fun invite(command: InviteTeamMemberCommand)
 
     @SignalMethod
@@ -45,13 +52,26 @@ class AddTeamMemberWorkflowImpl : AddTeamMemberWorkflow {
                 .build(),
         )
 
+    override fun startWorkflow(
+        workflowId: UUID,
+        teamId: UUID,
+        inviteeUserId: UUID,
+    ) {
+        this.workflowId = workflowId
+        this.teamId = teamId
+        this.userId = inviteeUserId
+
+        Workflow.await(Duration.ofDays(1)) { status.startsWith("RESOLVED") }
+        if (!status.startsWith("RESOLVED")) {
+            inviteExpired()
+        }
+    }
+
     override fun invite(command: InviteTeamMemberCommand) {
-        workflowId = command.inviteId
-        teamId = command.teamId
+        Workflow.await { teamId != null && userId != null }
 
         val user = activities.getUserByUserId(command.inviteeUserId)
         val inviteeUserId = user?.userId ?: throw IllegalArgumentException("User not found")
-        userId = inviteeUserId
 
         val event =
             InviteTeamMemberEvent(
@@ -62,19 +82,32 @@ class AddTeamMemberWorkflowImpl : AddTeamMemberWorkflow {
                 message = command.message,
             )
         dateInvited = activities.commitInviteTeamMemberEvent(event)
-
-        Workflow.await(Duration.ofDays(1)) { status.startsWith("RESOLVED") }
-        if (!status.startsWith("RESOLVED")) {
-            inviteExpired()
-        }
     }
 
     override fun acceptInvite() {
+        Workflow.await { teamId != null && userId != null }
+        val persistedInvite =
+            activities.getTeamMemberView(requireNotNull(teamId), requireNotNull(userId))
+                ?: throw RuntimeException("why is this missing")
+        if (persistedInvite.dateInvited.plus(Duration.ofDays(1)).isBefore(Instant.now())) {
+            inviteExpired()
+            return
+        }
+
         activities.commitAcceptInviteEvent(requireNotNull(teamId), requireNotNull(userId))
         status = "RESOLVED_ACCEPTED"
     }
 
     override fun denyInvite() {
+        Workflow.await { teamId != null && userId != null }
+        val persistedInvite =
+            activities.getTeamMemberView(requireNotNull(teamId), requireNotNull(userId))
+                ?: throw RuntimeException("why is this missing")
+
+        if (persistedInvite.dateInvited.plus(Duration.ofDays(1)).isBefore(Instant.now())) {
+            inviteExpired()
+            return
+        }
         activities.commitDenyInviteEvent(requireNotNull(teamId), requireNotNull(userId))
         status = "RESOLVED_DENIED"
     }

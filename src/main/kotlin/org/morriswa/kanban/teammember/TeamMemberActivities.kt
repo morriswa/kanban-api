@@ -8,6 +8,7 @@ import org.morriswa.eventsourcing.service.EventDelivery
 import org.morriswa.eventsourcing.service.EventLookupService
 import org.morriswa.kanban.config.TemporalTaskQueues.Companion.TEAM_MEMBER_TASK_QUEUE
 import org.morriswa.kanban.entity.TeamMemberId
+import org.morriswa.kanban.entity.TeamMemberView
 import org.morriswa.kanban.proxy.UserProxy
 import org.morriswa.kanban.repo.TeamMemberViewRepo
 import org.slf4j.LoggerFactory
@@ -41,6 +42,12 @@ interface TeamMemberActivities {
         teamId: UUID,
         inviteeUserId: UUID,
     )
+
+    @ActivityMethod
+    fun getTeamMemberView(
+        teamId: UUID,
+        userId: UUID,
+    ): TeamMemberView?
 }
 
 @Component
@@ -105,4 +112,9 @@ class TeamMemberActivitiesImpl(
         teamMemberViews.save(teamMemberState.toView())
         log.info("Team member invite expired for teamId: $teamId, userId: $inviteeUserId")
     }
+
+    override fun getTeamMemberView(
+        teamId: UUID,
+        userId: UUID,
+    ): TeamMemberView? = teamMemberViews.getByTeamIdAndUserId(teamId, userId)
 }

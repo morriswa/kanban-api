@@ -24,11 +24,11 @@ class TeamMemberService(
         val ownerId = teamRepo.getByTeamId(teamId)?.userId
         if (ownerId == userId) return true
         val memberState = teamMemberViewRepo.getByTeamIdAndUserId(teamId, userId) ?: return false
-        return memberState.status == "JOINED" && memberState.role == "DEFAULT"
+        return memberState.status == "ACCEPTED" && memberState.role == "DEFAULT"
     }
 
     fun getAllByTeamId(teamId: UUID): List<UUID> =
-        teamMemberViewRepo.getAllByTeamId(teamId).filter { it.status == "JOINED" }.map { it.userId } +
+        teamMemberViewRepo.getAllByTeamId(teamId).filter { it.status == "ACCEPTED" }.map { it.userId } +
             listOfNotNull(
                 teamRepo.getByTeamId(teamId)?.userId,
             )
@@ -47,7 +47,7 @@ class TeamMemberService(
         return memberView.inviteId
     }
 
-    fun getAllByUserId(userId: UUID): List<TeamMemberView> = teamMemberViewRepo.getAllByUserId(userId).filter { it.status == "JOINED" }
+    fun getAllByUserId(userId: UUID): List<TeamMemberView> = teamMemberViewRepo.getAllByUserId(userId).filter { it.status == "ACCEPTED" }
 
     fun getAllInvites(userId: UUID): List<TeamInvite> {
         val teamMemberRecords = teamMemberViewRepo.getAllByUserId(userId)
