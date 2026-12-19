@@ -1,8 +1,9 @@
 package org.morriswa.kanban.controller
 
+import org.morriswa.core.Headers
+import org.morriswa.core.model.GenericMessage
 import org.morriswa.kanban.entity.KanbanBoard
-import org.morriswa.kanban.model.GenericMessage
-import org.morriswa.kanban.service.TeamKanbanService
+import org.morriswa.kanban.service.TeamBoardService
 import org.morriswa.kanban.workitem.CreateWorkItemRequest
 import org.morriswa.kanban.workitem.WorkItem
 import org.springframework.http.ResponseEntity
@@ -17,13 +18,13 @@ import java.util.UUID
 
 @RestController
 class TeamBoardsController(
-    private val teamKanbanService: TeamKanbanService,
+    private val teamBoardService: TeamBoardService,
 ) {
     @GetMapping("/team/{teamId}/boards")
     fun getTeamBoard(
         @RequestHeader(Headers.USER_ID) userId: UUID,
         @PathVariable teamId: UUID,
-    ): ResponseEntity<List<KanbanBoard>> = ResponseEntity.ok(teamKanbanService.getBoards(userId, teamId))
+    ): ResponseEntity<List<KanbanBoard>> = ResponseEntity.ok(teamBoardService.getBoards(userId, teamId))
 
     @PostMapping("/team/{teamId}/boards")
     fun createTeamBoards(
@@ -31,7 +32,7 @@ class TeamBoardsController(
         @PathVariable teamId: UUID,
         @RequestBody request: KanbanBoard,
     ): ResponseEntity<Void> {
-        teamKanbanService.createBoard(userId, teamId, request)
+        teamBoardService.createBoard(userId, teamId, request)
         return ResponseEntity.noContent().build()
     }
 
@@ -41,7 +42,7 @@ class TeamBoardsController(
         @PathVariable teamId: UUID,
         @PathVariable boardId: UUID,
     ): ResponseEntity<KanbanBoard> =
-        teamKanbanService.getBoard(userId, teamId, boardId)?.let { ResponseEntity.ok(it) } ?: ResponseEntity.notFound().build()
+        teamBoardService.getBoard(userId, teamId, boardId)?.let { ResponseEntity.ok(it) } ?: ResponseEntity.notFound().build()
 
     @PatchMapping("/team/{teamId}/board/{boardId}/settings/{field}")
     fun updateTeamBoardSettings(
@@ -51,7 +52,7 @@ class TeamBoardsController(
         @PathVariable field: String,
         @RequestBody request: GenericMessage,
     ): ResponseEntity<Void> =
-        teamKanbanService.updateBoardSetting(userId, teamId, boardId, field, request)?.let {
+        teamBoardService.updateBoardSetting(userId, teamId, boardId, field, request)?.let {
             ResponseEntity.noContent().build()
         } ?: ResponseEntity.notFound().build()
 
@@ -60,7 +61,7 @@ class TeamBoardsController(
         @RequestHeader(Headers.USER_ID) userId: UUID,
         @PathVariable teamId: UUID,
         @PathVariable boardId: UUID,
-    ): ResponseEntity<List<WorkItem>> = teamKanbanService.getKanbanBoardWorkItems(userId, teamId, boardId).let { ResponseEntity.ok(it) }
+    ): ResponseEntity<List<WorkItem>> = teamBoardService.getKanbanBoardWorkItems(userId, teamId, boardId).let { ResponseEntity.ok(it) }
 
     @PostMapping("/team/{teamId}/board/{boardId}/items")
     fun createWorkItem(
@@ -69,7 +70,7 @@ class TeamBoardsController(
         @PathVariable boardId: UUID,
         @RequestBody request: CreateWorkItemRequest,
     ): ResponseEntity<Void> {
-        teamKanbanService.createWorkItem(userId, teamId, boardId, request)
+        teamBoardService.createWorkItem(userId, teamId, boardId, request)
         return ResponseEntity.noContent().build()
     }
 
@@ -80,7 +81,7 @@ class TeamBoardsController(
         @PathVariable boardId: UUID,
         @PathVariable workItemId: Int,
     ): ResponseEntity<Any> {
-        return teamKanbanService.getWorkItem(userId, teamId, boardId, workItemId)?.let {
+        return teamBoardService.getWorkItem(userId, teamId, boardId, workItemId)?.let {
             return ResponseEntity.ok(it)
         } ?: ResponseEntity.notFound().build()
     }
@@ -94,7 +95,7 @@ class TeamBoardsController(
         @PathVariable field: String,
         @RequestBody request: GenericMessage,
     ): ResponseEntity<Void> {
-        teamKanbanService.updateWorkItemField(userId, teamId, boardId, workItemId, field, request.message)
+        teamBoardService.updateWorkItemField(userId, teamId, boardId, workItemId, field, request.message)
         return ResponseEntity.noContent().build()
     }
 }

@@ -3,11 +3,11 @@ package org.morriswa.kanban.teammember
 import io.temporal.activity.ActivityInterface
 import io.temporal.activity.ActivityMethod
 import io.temporal.spring.boot.ActivityImpl
+import org.morriswa.core.model.User
 import org.morriswa.eventsourcing.service.EventDelivery
 import org.morriswa.eventsourcing.service.EventLookupService
 import org.morriswa.kanban.config.TemporalTaskQueues.Companion.TEAM_MEMBER_TASK_QUEUE
 import org.morriswa.kanban.entity.TeamMemberId
-import org.morriswa.kanban.model.User
 import org.morriswa.kanban.proxy.UserProxy
 import org.morriswa.kanban.repo.TeamMemberViewRepo
 import org.slf4j.LoggerFactory

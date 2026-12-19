@@ -1,7 +1,7 @@
 package org.morriswa.kanban.service
 
+import org.morriswa.core.exception.BadRequestException
 import org.morriswa.kanban.entity.TeamMemberView
-import org.morriswa.kanban.exception.BadRequestException
 import org.morriswa.kanban.repo.TeamMemberViewRepo
 import org.morriswa.kanban.repo.TeamRepo
 import org.springframework.stereotype.Service

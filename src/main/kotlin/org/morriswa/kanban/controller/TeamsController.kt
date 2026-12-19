@@ -1,9 +1,10 @@
 package org.morriswa.kanban.controller
 
+import org.morriswa.core.Headers
+import org.morriswa.core.model.GenericMessage
+import org.morriswa.core.model.User
 import org.morriswa.kanban.entity.Team
-import org.morriswa.kanban.model.GenericMessage
 import org.morriswa.kanban.model.TeamWire
-import org.morriswa.kanban.model.User
 import org.morriswa.kanban.service.TeamService
 import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.GetMapping

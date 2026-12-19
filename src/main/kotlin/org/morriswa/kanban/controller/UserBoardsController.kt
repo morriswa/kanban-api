@@ -1,8 +1,9 @@
 package org.morriswa.kanban.controller
 
+import org.morriswa.core.Headers
+import org.morriswa.core.model.GenericMessage
 import org.morriswa.kanban.entity.KanbanBoard
-import org.morriswa.kanban.model.GenericMessage
-import org.morriswa.kanban.service.UserKanbanService
+import org.morriswa.kanban.service.UserBoardService
 import org.morriswa.kanban.workitem.CreateWorkItemRequest
 import org.morriswa.kanban.workitem.WorkItem
 import org.springframework.http.ResponseEntity
@@ -19,8 +20,8 @@ import java.util.UUID
 
 @RequestMapping("/user")
 @RestController
-class UserKanbanController(
-    private val service: UserKanbanService,
+class UserBoardsController(
+    private val service: UserBoardService,
 ) {
     @PostMapping("/boards")
     fun createKanbanBoard(

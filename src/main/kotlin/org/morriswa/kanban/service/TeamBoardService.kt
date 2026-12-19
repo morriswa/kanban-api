@@ -1,11 +1,11 @@
 package org.morriswa.kanban.service
 
+import org.morriswa.core.exception.BadRequestException
+import org.morriswa.core.exception.ForbiddenRequestException
+import org.morriswa.core.model.GenericMessage
 import org.morriswa.kanban.entity.KanbanBoard
-import org.morriswa.kanban.exception.BadRequestException
-import org.morriswa.kanban.exception.ForbiddenRequestException
-import org.morriswa.kanban.model.GenericMessage
 import org.morriswa.kanban.repo.KanbanBoardRepo
-import org.morriswa.kanban.service.UserKanbanService.Companion.KANBAN_BOARD_UPDATABLE_PROPERTIES
+import org.morriswa.kanban.service.UserBoardService.Companion.KANBAN_BOARD_UPDATABLE_PROPERTIES
 import org.morriswa.kanban.workitem.CreateWorkItemRequest
 import org.morriswa.kanban.workitem.WorkItem
 import org.slf4j.LoggerFactory
@@ -15,7 +15,7 @@ import kotlin.reflect.KMutableProperty
 import kotlin.reflect.full.memberProperties
 
 @Service
-class TeamKanbanService(
+class TeamBoardService(
     private val boards: KanbanBoardRepo,
     private val teamMemberService: TeamMemberService,
     private val workItemService: WorkItemService,

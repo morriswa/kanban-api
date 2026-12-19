@@ -1,7 +1,8 @@
-package org.morriswa.kanban.config
+package org.morriswa.core
 
 import com.zaxxer.hikari.HikariConfig
 import com.zaxxer.hikari.HikariDataSource
+import org.morriswa.kanban.config.DatabaseProps
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
 import org.springframework.context.annotation.Profile

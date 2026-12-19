@@ -1,9 +1,9 @@
-package org.morriswa.kanban.config
+package org.morriswa.core
 
-import org.morriswa.kanban.exception.BadRequestException
-import org.morriswa.kanban.exception.ForbiddenRequestException
-import org.morriswa.kanban.exception.ValidationException
-import org.morriswa.kanban.model.GenericMessage
+import org.morriswa.core.exception.BadRequestException
+import org.morriswa.core.exception.ForbiddenRequestException
+import org.morriswa.core.exception.ValidationException
+import org.morriswa.core.model.GenericMessage
 import org.slf4j.LoggerFactory
 import org.springframework.dao.DataAccessException
 import org.springframework.http.HttpStatus

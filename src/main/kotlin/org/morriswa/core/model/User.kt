@@ -1,4 +1,4 @@
-package org.morriswa.kanban.model
+package org.morriswa.core.model
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties
 import java.util.UUID

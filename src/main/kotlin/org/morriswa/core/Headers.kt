@@ -1,4 +1,4 @@
-package org.morriswa.kanban.controller
+package org.morriswa.core
 
 class Headers {
     companion object {

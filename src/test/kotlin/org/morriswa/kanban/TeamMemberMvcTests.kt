@@ -13,9 +13,9 @@ import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.mockito.Mockito.`when`
-import org.morriswa.kanban.controller.Headers
+import org.morriswa.core.Headers
+import org.morriswa.core.model.User
 import org.morriswa.kanban.entity.Team
-import org.morriswa.kanban.model.User
 import org.morriswa.kanban.proxy.UserProxy
 import org.morriswa.kanban.repo.TeamMemberViewRepo
 import org.morriswa.kanban.teammember.AddTeamMemberWorkflow

@@ -1,7 +1,7 @@
 package org.morriswa.kanban.service
 
+import org.morriswa.core.exception.ForbiddenRequestException
 import org.morriswa.kanban.entity.KanbanBoard
-import org.morriswa.kanban.exception.ForbiddenRequestException
 import org.morriswa.kanban.repo.KanbanBoardRepo
 import org.morriswa.kanban.workitem.CreateWorkItemRequest
 import org.morriswa.kanban.workitem.WorkItem
@@ -12,7 +12,7 @@ import kotlin.reflect.KMutableProperty
 import kotlin.reflect.full.memberProperties
 
 @Service
-class UserKanbanService(
+class UserBoardService(
     private val kanbanBoards: KanbanBoardRepo,
     private val workItemService: WorkItemService,
 ) {

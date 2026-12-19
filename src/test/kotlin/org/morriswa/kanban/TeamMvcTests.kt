@@ -4,8 +4,8 @@ import net.bytebuddy.utility.RandomString
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
-import org.morriswa.kanban.controller.Headers
-import org.morriswa.kanban.service.TeamKanbanService
+import org.morriswa.core.Headers
+import org.morriswa.kanban.service.TeamBoardService
 import org.morriswa.kanban.service.TeamService
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.http.HttpStatus
@@ -21,7 +21,7 @@ class TeamMvcTests : TestBed() {
     private lateinit var teamService: TeamService
 
     @Autowired
-    private lateinit var teamKanbanService: TeamKanbanService
+    private lateinit var teamBoardService: TeamBoardService
 
     private fun mvcPostTeams(
         userId: UUID,
@@ -78,7 +78,7 @@ class TeamMvcTests : TestBed() {
             mvcCreateBoard(teamId, userId, boardName),
         ).hasStatus(HttpStatus.NO_CONTENT)
 
-        val boards = teamKanbanService.getBoards(userId, teamId)
+        val boards = teamBoardService.getBoards(userId, teamId)
         assertEquals(1, boards.size)
         assertEquals(boardName, boards[0].name)
     }
@@ -112,13 +112,13 @@ class TeamMvcTests : TestBed() {
         val teamId = team.teamId!!
 
         mvcCreateBoard(teamId, userId, boardName).exchange()
-        val boards = teamKanbanService.getBoards(userId, teamId)
+        val boards = teamBoardService.getBoards(userId, teamId)
         val boardId = boards[0].boardId!!
 
         assertThat(postWorkItem(teamId, boardId, userId, workItemTitle))
             .hasStatus(HttpStatus.NO_CONTENT)
 
-        val workItem = teamKanbanService.getKanbanBoardWorkItems(userId, teamId, boardId)[0]
+        val workItem = teamBoardService.getKanbanBoardWorkItems(userId, teamId, boardId)[0]
         val workItemId = workItem.workItemId
         val assignedTo = UUID.randomUUID()
 
@@ -133,7 +133,7 @@ class TeamMvcTests : TestBed() {
                 .accept(MediaType.APPLICATION_JSON),
         ).hasStatus(HttpStatus.NO_CONTENT)
 
-        val updatedWorkItem = teamKanbanService.getWorkItem(userId, teamId, boardId, workItemId)
+        val updatedWorkItem = teamBoardService.getWorkItem(userId, teamId, boardId, workItemId)
         assertEquals(assignedTo, updatedWorkItem?.assignedTo)
         assertEquals(workItemTitle, updatedWorkItem?.title)
         assertEquals("todo", updatedWorkItem?.status)

@@ -5,8 +5,8 @@ import io.temporal.spring.boot.WorkflowImpl
 import io.temporal.workflow.Workflow
 import io.temporal.workflow.WorkflowInterface
 import io.temporal.workflow.WorkflowMethod
+import org.morriswa.core.exception.BadRequestException
 import org.morriswa.kanban.config.TemporalTaskQueues.Companion.WORK_ITEM_TASK_QUEUE
-import org.morriswa.kanban.exception.BadRequestException
 import java.time.Duration
 import java.util.UUID
 

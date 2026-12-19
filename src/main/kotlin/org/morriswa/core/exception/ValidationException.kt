@@ -1,4 +1,4 @@
-package org.morriswa.kanban.exception
+package org.morriswa.core.exception
 
 /**
  * Creates an individual Validation Error to be thrown as part of Validation Exception

@@ -1,6 +1,6 @@
-package org.morriswa.kanban.controller
+package org.morriswa.core
 
-import org.morriswa.kanban.model.GenericMessage
+import org.morriswa.core.model.GenericMessage
 import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.RestController
