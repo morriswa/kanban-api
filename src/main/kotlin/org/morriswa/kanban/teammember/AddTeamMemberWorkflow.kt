@@ -49,7 +49,7 @@ class AddTeamMemberWorkflowImpl : AddTeamMemberWorkflow {
         workflowId = command.inviteId
         teamId = command.teamId
 
-        val user = activities.getUserByEmail(command.newMemberEmail)
+        val user = activities.getUserByUserId(command.inviteeUserId)
         val inviteeUserId = user?.userId ?: throw IllegalArgumentException("User not found")
         userId = inviteeUserId
 

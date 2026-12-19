@@ -1,7 +1,6 @@
 package org.morriswa.kanban.controller
 
 import org.morriswa.core.Headers
-import org.morriswa.core.model.GenericMessage
 import org.morriswa.core.model.User
 import org.morriswa.kanban.entity.Team
 import org.morriswa.kanban.model.TeamWire
@@ -12,6 +11,7 @@ import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.RequestHeader
+import org.springframework.web.bind.annotation.RequestParam
 import org.springframework.web.bind.annotation.RestController
 import java.util.UUID
 
@@ -37,9 +37,9 @@ class TeamsController(
     fun inviteMember(
         @RequestHeader(Headers.USER_ID) userId: UUID,
         @PathVariable teamId: UUID,
-        @RequestBody request: GenericMessage,
+        @RequestParam inviteeUserId: UUID,
     ): ResponseEntity<Void> {
-        teamService.inviteMember(userId, teamId, request.message)
+        teamService.inviteMember(userId, teamId, inviteeUserId)
         return ResponseEntity.noContent().build()
     }
 

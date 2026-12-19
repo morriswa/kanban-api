@@ -67,7 +67,7 @@ class TeamMemberMvcTests : TestBed() {
                 displayName = displayName,
                 profileImageURL = profileImageURL,
             )
-        `when`(userProxy.getUser(email)).thenReturn(user)
+        `when`(userProxy.getUser(userId)).thenReturn(user)
     }
 
     private fun setupBulkUsers(users: List<User>) {
@@ -111,15 +111,13 @@ class TeamMemberMvcTests : TestBed() {
     private fun mvcPostInviteMember(
         invitingUserId: UUID,
         teamId: UUID,
-        inviteeEmail: String,
+        inviteeUserId: UUID,
     ): MockMvcTester.MockMvcRequestBuilder =
         mvc
             .post()
             .uri(
-                "/team/$teamId/invite",
+                "/team/$teamId/invite?inviteeUserId=$inviteeUserId",
             ).header(Headers.USER_ID, invitingUserId)
-            .content(objectMapper.writeValueAsString(mapOf("message" to inviteeEmail)))
-            .contentType(MediaType.APPLICATION_JSON)
             .accept(MediaType.APPLICATION_JSON)
 
     private fun mvcPostAcceptInvite(
@@ -168,7 +166,7 @@ class TeamMemberMvcTests : TestBed() {
         val inviteeEmail = RandomString.make(20)
         setupUser(inviteeUserId, inviteeEmail)
         assertThat(
-            mvcPostInviteMember(invitingUserId, teamId, inviteeEmail),
+            mvcPostInviteMember(invitingUserId, teamId, inviteeUserId),
         ).hasStatus(HttpStatus.NO_CONTENT)
 
         await()
@@ -229,7 +227,7 @@ class TeamMemberMvcTests : TestBed() {
         val inviteeEmail = RandomString.make(20)
         setupUser(inviteeUserId, inviteeEmail)
         assertThat(
-            mvcPostInviteMember(invitingUserId, teamId, inviteeEmail),
+            mvcPostInviteMember(invitingUserId, teamId, inviteeUserId),
         ).hasStatus(HttpStatus.NO_CONTENT)
 
         await()
@@ -285,7 +283,7 @@ class TeamMemberMvcTests : TestBed() {
         setupUser(inviteeUserId, inviteeEmail)
 
         assertThat(
-            mvcPostInviteMember(invitingUserId, teamId, inviteeEmail),
+            mvcPostInviteMember(invitingUserId, teamId, inviteeUserId),
         ).hasStatus(HttpStatus.NO_CONTENT)
 
         var workflowId: UUID? = null

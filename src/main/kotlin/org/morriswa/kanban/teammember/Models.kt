@@ -7,7 +7,7 @@ data class InviteTeamMemberCommand(
     val userId: UUID,
     val teamId: UUID,
     val inviteId: UUID,
-    val newMemberEmail: String,
+    val inviteeUserId: UUID,
     val message: String? = null,
 )
 

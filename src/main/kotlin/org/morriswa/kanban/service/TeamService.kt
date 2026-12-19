@@ -44,10 +44,13 @@ class TeamService(
     fun inviteMember(
         userId: UUID,
         teamId: UUID,
-        newMemberEmail: String,
+        inviteeUserId: UUID,
     ) {
         if (!teamMemberService.isMember(teamId, userId)) {
             throw BadRequestException("User ID $userId does not exist in team $teamId roster")
+        }
+        if (teamMemberService.isMember(teamId, inviteeUserId)) {
+            throw BadRequestException("User ID $inviteeUserId is a part of team $teamId roster")
         }
 
         val workflowId = UUID.randomUUID()
@@ -55,7 +58,7 @@ class TeamService(
             InviteTeamMemberCommand(
                 userId = userId,
                 teamId = teamId,
-                newMemberEmail = newMemberEmail,
+                inviteeUserId = inviteeUserId,
                 inviteId = workflowId,
             )
         val workflow =

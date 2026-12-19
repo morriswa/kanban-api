@@ -19,7 +19,7 @@ import java.util.UUID
 @ActivityInterface
 interface TeamMemberActivities {
     @ActivityMethod
-    fun getUserByEmail(email: String): User?
+    fun getUserByUserId(inviteeUserId: UUID): User?
 
     @ActivityMethod
     fun commitInviteTeamMemberEvent(event: InviteTeamMemberEvent): Instant
@@ -54,7 +54,7 @@ class TeamMemberActivitiesImpl(
 ) : TeamMemberActivities {
     private val log = LoggerFactory.getLogger(javaClass)
 
-    override fun getUserByEmail(email: String): User? = userProxy.getUser(email)
+    override fun getUserByUserId(inviteeUserId: UUID): User? = userProxy.getUser(inviteeUserId)
 
     override fun commitInviteTeamMemberEvent(event: InviteTeamMemberEvent): Instant {
         val stateId = TeamMemberId(event.teamId, event.inviteeUserId)

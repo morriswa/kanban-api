@@ -31,7 +31,7 @@ class UserProxy(
             }.retrieve()
             .body<List<User>>() ?: throw RuntimeException("UserProxy.getUserAccounts returned abnormally")
 
-    fun getUser(email: String): User? =
+    fun getUser(userId: UUID): User? =
         try {
             client
                 .get()
@@ -39,7 +39,7 @@ class UserProxy(
                     it
                         .path(
                             "/admin/user",
-                        ).queryParam("email", email)
+                        ).queryParam("userId", userId)
                         .build()
                 }.retrieve()
                 .body<User>()
@@ -49,4 +49,16 @@ class UserProxy(
             }
             throw ex
         }
+
+    fun searchUserAccountsByEmail(email: String): List<User> =
+        client
+            .get()
+            .uri {
+                it
+                    .path(
+                        "/admin/user-search",
+                    ).queryParam("email", email)
+                    .build()
+            }.retrieve()
+            .body<List<User>>() ?: throw RuntimeException("user-api returned unexpectedly")
 }
