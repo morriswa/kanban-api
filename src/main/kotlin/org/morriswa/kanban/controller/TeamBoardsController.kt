@@ -43,6 +43,18 @@ class TeamBoardsController(
     ): ResponseEntity<KanbanBoard> =
         teamKanbanService.getBoard(userId, teamId, boardId)?.let { ResponseEntity.ok(it) } ?: ResponseEntity.notFound().build()
 
+    @PatchMapping("/team/{teamId}/board/{boardId}/settings/{field}")
+    fun updateTeamBoardSettings(
+        @RequestHeader(Headers.USER_ID) userId: UUID,
+        @PathVariable teamId: UUID,
+        @PathVariable boardId: UUID,
+        @PathVariable field: String,
+        @RequestBody request: GenericMessage,
+    ): ResponseEntity<Void> =
+        teamKanbanService.updateBoardSetting(userId, teamId, boardId, field, request)?.let {
+            ResponseEntity.noContent().build()
+        } ?: ResponseEntity.notFound().build()
+
     @GetMapping("/team/{teamId}/board/{boardId}/items")
     fun getKanbanBoardWorkItems(
         @RequestHeader(Headers.USER_ID) userId: UUID,

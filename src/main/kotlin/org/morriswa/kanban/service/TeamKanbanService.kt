@@ -2,12 +2,17 @@ package org.morriswa.kanban.service
 
 import org.morriswa.kanban.entity.KanbanBoard
 import org.morriswa.kanban.exception.BadRequestException
+import org.morriswa.kanban.exception.ForbiddenRequestException
+import org.morriswa.kanban.model.GenericMessage
 import org.morriswa.kanban.repo.KanbanBoardRepo
+import org.morriswa.kanban.service.UserKanbanService.Companion.KANBAN_BOARD_UPDATABLE_PROPERTIES
 import org.morriswa.kanban.workitem.CreateWorkItemRequest
 import org.morriswa.kanban.workitem.WorkItem
 import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Service
 import java.util.UUID
+import kotlin.reflect.KMutableProperty
+import kotlin.reflect.full.memberProperties
 
 @Service
 class TeamKanbanService(
@@ -113,6 +118,31 @@ class TeamKanbanService(
                 field,
                 message,
             )
+        }
+    }
+
+    fun updateBoardSetting(
+        userId: UUID,
+        teamId: UUID,
+        boardId: UUID,
+        field: String,
+        request: GenericMessage,
+    ): KanbanBoard? {
+        if (!KANBAN_BOARD_UPDATABLE_PROPERTIES.contains(field)) {
+            throw ForbiddenRequestException("not updatable field")
+        }
+        if (!teamMemberService.isMember(teamId, userId)) {
+            throw ForbiddenRequestException("not a member of this team")
+        }
+        return boards.getByBoardIdAndTeamId(boardId, teamId)?.let { kanbanBoard ->
+            val field = kanbanBoard::class.memberProperties.firstOrNull { it.name == field } as? KMutableProperty<KanbanBoard>
+            if (field?.setter == null) {
+                throw RuntimeException("for some reason we couldnt find or access the field $field")
+            }
+            field.setter.let {
+                it.call(kanbanBoard, request.message)
+                return boards.save(kanbanBoard)
+            }
         }
     }
 }
