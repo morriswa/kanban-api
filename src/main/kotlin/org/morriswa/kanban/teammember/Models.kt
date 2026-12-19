@@ -29,3 +29,12 @@ data class TeamMember(
     val invitedBy: UUID,
     val inviteId: UUID,
 )
+
+data class TeamInvite(
+    val inviteId: UUID,
+    val teamId: UUID,
+    val teamName: String,
+    val dateInvited: Instant,
+    val invitedBy: UUID,
+    val invitedByEmail: String,
+)

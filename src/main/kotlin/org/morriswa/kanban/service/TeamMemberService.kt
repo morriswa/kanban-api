@@ -2,8 +2,10 @@ package org.morriswa.kanban.service
 
 import org.morriswa.core.exception.BadRequestException
 import org.morriswa.kanban.entity.TeamMemberView
+import org.morriswa.kanban.proxy.UserProxy
 import org.morriswa.kanban.repo.TeamMemberViewRepo
 import org.morriswa.kanban.repo.TeamRepo
+import org.morriswa.kanban.teammember.TeamInvite
 import org.springframework.stereotype.Service
 import java.time.Duration
 import java.time.Instant
@@ -13,6 +15,7 @@ import java.util.UUID
 class TeamMemberService(
     private val teamRepo: TeamRepo,
     private val teamMemberViewRepo: TeamMemberViewRepo,
+    private val userProxy: UserProxy,
 ) {
     fun isMember(
         teamId: UUID,
@@ -44,5 +47,24 @@ class TeamMemberService(
         return memberView.inviteId
     }
 
-    fun getAllByUserId(userId: UUID): List<TeamMemberView> = teamMemberViewRepo.getAllByUserId(userId)
+    fun getAllByUserId(userId: UUID): List<TeamMemberView> = teamMemberViewRepo.getAllByUserId(userId).filter { it.status == "JOINED" }
+
+    fun getAllInvites(userId: UUID): List<TeamInvite> {
+        val teamMemberRecords = teamMemberViewRepo.getAllByUserId(userId)
+        val validInviteRecords =
+            teamMemberRecords.filter {
+                it.status == "INVITED" &&
+                    it.dateInvited.plus(Duration.ofDays(1)).isAfter(Instant.now())
+            }
+        return validInviteRecords.map {
+            TeamInvite(
+                inviteId = it.inviteId,
+                teamId = requireNotNull(it.teamId),
+                teamName = teamRepo.getByTeamId(requireNotNull(it.teamId))?.teamName ?: "unnamed team",
+                dateInvited = it.dateInvited,
+                invitedBy = it.invitedBy,
+                invitedByEmail = userProxy.getUser(it.invitedBy)?.email ?: throw BadRequestException("failed to lookup user $userId"),
+            )
+        }
+    }
 }
