@@ -27,14 +27,10 @@ class WorkItemActivitiesImpl(
 ) : WorkItemActivities {
     private val log = LoggerFactory.getLogger(WorkItemActivities::class.java)
 
-    private fun getWorkItemId(boardId: UUID): Int = workItemViews.getNextWorkItemIdForBoard(boardId) ?: 1
+    private fun getNextWorkItemId(boardId: UUID): Int = workItemViews.getNextWorkItemIdForBoard(boardId) ?: 1
 
     override fun commitCreateWorkItemEvent(event: CreateWorkItemEvent) {
-        val workItemId = getWorkItemId(event.boardId)
-        val state = workItemViews.getByBoardIdAndWorkItemId(event.boardId, workItemId)
-        if (state != null) {
-            throw BadRequestException("bruh this work item already exists")
-        }
+        val workItemId = getNextWorkItemId(event.boardId)
         val stateId = WorkItemId(event.boardId, workItemId).toDomainEventStateId()
         val domainEvent = eventStream.deliver("WorkItem", "TICKET_CREATED", stateId, event)
         val newItemView =
@@ -54,11 +50,11 @@ class WorkItemActivitiesImpl(
     }
 
     override fun commitUpdateWorkItemEvent(event: UpdateWorkItemEvent) {
-        val stateId = WorkItemId(event.boardId, event.workItemId).toDomainEventStateId()
-        val domainEvent = eventStream.deliver("WorkItem", "TICKET_UPDATED", stateId, event)
         val itemView =
             workItemViews.getByBoardIdAndWorkItemId(event.boardId, event.workItemId)
                 ?: throw BadRequestException("bruh this work item doesnt exist")
+        val stateId = WorkItemId(event.boardId, event.workItemId).toDomainEventStateId()
+        val domainEvent = eventStream.deliver("WorkItem", "TICKET_UPDATED", stateId, event)
         itemView.lastUpdated = requireNotNull(domainEvent.dateCommitted)
         if (event.clearFields.isNotEmpty()) {
             event.clearFields.forEach { fieldToClear ->
