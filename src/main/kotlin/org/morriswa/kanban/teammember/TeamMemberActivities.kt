@@ -6,7 +6,6 @@ import io.temporal.spring.boot.ActivityImpl
 import org.morriswa.core.exception.BadRequestException
 import org.morriswa.core.model.User
 import org.morriswa.eventstore.service.EventDelivery
-import org.morriswa.eventstore.service.EventLookupService
 import org.morriswa.kanban.config.TemporalTaskQueues.Companion.TEAM_MEMBER_TASK_QUEUE
 import org.morriswa.kanban.entity.TeamMemberId
 import org.morriswa.kanban.entity.TeamMemberView
@@ -14,7 +13,6 @@ import org.morriswa.kanban.proxy.UserProxy
 import org.morriswa.kanban.repo.TeamMemberViewRepo
 import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Component
-import tools.jackson.databind.ObjectMapper
 import java.time.Instant
 import java.util.UUID
 
@@ -53,8 +51,6 @@ interface TeamMemberActivities {
 class TeamMemberActivitiesImpl(
     private val userProxy: UserProxy,
     private val eventDelivery: EventDelivery,
-    private val eventLookupService: EventLookupService,
-    private val objectMapper: ObjectMapper,
     private val teamMemberViews: TeamMemberViewRepo,
 ) : TeamMemberActivities {
     private val log = LoggerFactory.getLogger(javaClass)
@@ -65,26 +61,42 @@ class TeamMemberActivitiesImpl(
         getUserByUserId(event.inviteeUserId) ?: throw IllegalArgumentException("User not found")
         val stateId = TeamMemberId(event.teamId, event.inviteeUserId)
         val domainEvent = eventDelivery.deliver("TeamMember", "USER_INVITED", stateId.toDomainEventStateId(), event)
-        val teamMemberView =
-            teamMemberViews.getByTeamIdAndUserId(event.teamId, event.inviteeUserId) ?: TeamMemberView(
-                teamId = event.teamId,
-                userId = event.inviteeUserId,
-                role = "INVITED",
-                status = "INVITED",
-                dateJoined = null,
-                dateInvited = requireNotNull(domainEvent.dateCommitted),
-                invitedBy = event.initiatingUserId,
+        val existingView =
+            teamMemberViews.getByTeamIdAndUserId(event.teamId, event.inviteeUserId)
+
+        if (existingView != null) {
+            existingView.dateInvited = requireNotNull(domainEvent.dateCommitted)
+            existingView.role = "INVITED"
+            existingView.status = "INVITED"
+            existingView.invitedBy = event.initiatingUserId
+
+            teamMemberViews.save(existingView)
+            log.info(
+                "Team member userId: ${event.initiatingUserId} RE-invited user userId: ${event.inviteeUserId} to team teamId: ${event.teamId}",
             )
-        if (teamMemberView.status !=
-            "INVITED"
-        ) {
-            throw BadRequestException("user ${event.inviteeUserId} has previously been invited to team ${event.teamId}")
+            return existingView.dateInvited
+        } else {
+            val teamMemberView =
+                TeamMemberView(
+                    teamId = event.teamId,
+                    userId = event.inviteeUserId,
+                    role = "INVITED",
+                    status = "INVITED",
+                    dateJoined = null,
+                    dateInvited = requireNotNull(domainEvent.dateCommitted),
+                    invitedBy = event.initiatingUserId,
+                )
+            if (teamMemberView.status !=
+                "INVITED"
+            ) {
+                throw BadRequestException("user ${event.inviteeUserId} has previously been invited to team ${event.teamId}")
+            }
+            teamMemberViews.save(teamMemberView)
+            log.info(
+                "Team member userId: ${event.initiatingUserId} invited user userId: ${event.inviteeUserId} to team teamId: ${event.teamId}",
+            )
+            return teamMemberView.dateInvited
         }
-        teamMemberViews.save(teamMemberView)
-        log.info(
-            "Team member userId: ${event.initiatingUserId} invited user userId: ${event.inviteeUserId} to team teamId: ${event.teamId}",
-        )
-        return teamMemberView.dateInvited
     }
 
     override fun commitAcceptInviteEvent(
