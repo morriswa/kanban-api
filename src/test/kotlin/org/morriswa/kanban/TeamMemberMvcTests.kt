@@ -286,9 +286,11 @@ class TeamMemberMvcTests : TestBed() {
             mvcPostInviteMember(invitingUserId, teamId, inviteeUserId),
         ).hasStatus(HttpStatus.NO_CONTENT)
 
-        var workflowId: UUID? = null
+        var workflowId: String? = null
         await().atMost(Duration.ofSeconds(5)).untilAsserted {
-            workflowId = teamMemberViews.getByTeamIdAndUserId(teamId, inviteeUserId)?.inviteId
+            workflowId =
+                teamMemberViews.getByTeamIdAndUserId(teamId, inviteeUserId)?.teamId.toString() + "-" +
+                teamMemberViews.getByTeamIdAndUserId(teamId, inviteeUserId)?.userId
             assertNotNull(workflowId)
         }
 

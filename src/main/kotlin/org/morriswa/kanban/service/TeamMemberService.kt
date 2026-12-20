@@ -33,20 +33,6 @@ class TeamMemberService(
                 teamRepo.getByTeamId(teamId)?.userId,
             )
 
-    fun getInviteIdForTeamIdAndUserId(
-        teamId: UUID,
-        userId: UUID,
-    ): UUID? {
-        val memberView = teamMemberViewRepo.getByTeamIdAndUserId(teamId, userId) ?: return null
-        if (
-            memberView.dateInvited.plus(Duration.ofDays(1))?.isBefore(Instant.now()) == true
-        ) {
-            throw BadRequestException("Invite for user $userId to team $teamId has expired")
-        }
-        if (memberView.status != "INVITED") throw IllegalStateException("Invite for user $userId to team $teamId has gotten out of sync")
-        return memberView.inviteId
-    }
-
     fun getAllByUserId(userId: UUID): List<TeamMemberView> = teamMemberViewRepo.getAllByUserId(userId).filter { it.status == "ACCEPTED" }
 
     fun getAllInvites(userId: UUID): List<TeamInvite> {
@@ -58,7 +44,6 @@ class TeamMemberService(
             }
         return validInviteRecords.map {
             TeamInvite(
-                inviteId = it.inviteId,
                 teamId = requireNotNull(it.teamId),
                 teamName = teamRepo.getByTeamId(requireNotNull(it.teamId))?.teamName ?: "unnamed team",
                 dateInvited = it.dateInvited,

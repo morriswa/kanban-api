@@ -3,18 +3,9 @@ package org.morriswa.kanban.teammember
 import java.time.Instant
 import java.util.UUID
 
-data class InviteTeamMemberCommand(
-    val userId: UUID,
-    val teamId: UUID,
-    val inviteId: UUID,
-    val inviteeUserId: UUID,
-    val message: String? = null,
-)
-
 data class InviteTeamMemberEvent(
     val initiatingUserId: UUID,
     val inviteeUserId: UUID,
-    val inviteId: UUID,
     val teamId: UUID,
     val message: String? = null,
 )
@@ -31,7 +22,6 @@ data class TeamMember(
 )
 
 data class TeamInvite(
-    val inviteId: UUID,
     val teamId: UUID,
     val teamName: String,
     val dateInvited: Instant,

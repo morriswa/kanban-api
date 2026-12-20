@@ -1,7 +1,7 @@
-package org.morriswa.eventsourcing.service
+package org.morriswa.eventstore.service
 
-import org.morriswa.eventsourcing.entity.DomainEvent
-import org.morriswa.eventsourcing.repo.DomainEventRepo
+import org.morriswa.eventstore.entity.DomainEvent
+import org.morriswa.eventstore.repo.DomainEventRepo
 import org.springframework.stereotype.Service
 
 @Service

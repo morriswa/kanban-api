@@ -1,8 +1,8 @@
-package org.morriswa.eventsourcing.service
+package org.morriswa.eventstore.service
 
 import jakarta.transaction.Transactional
-import org.morriswa.eventsourcing.entity.DomainEvent
-import org.morriswa.eventsourcing.repo.DomainEventRepo
+import org.morriswa.eventstore.entity.DomainEvent
+import org.morriswa.eventstore.repo.DomainEventRepo
 import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Service
 import tools.jackson.databind.ObjectMapper

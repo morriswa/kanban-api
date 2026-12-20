@@ -3,9 +3,10 @@ package org.morriswa.kanban.teammember
 import io.temporal.activity.ActivityInterface
 import io.temporal.activity.ActivityMethod
 import io.temporal.spring.boot.ActivityImpl
+import org.morriswa.core.exception.BadRequestException
 import org.morriswa.core.model.User
-import org.morriswa.eventsourcing.service.EventDelivery
-import org.morriswa.eventsourcing.service.EventLookupService
+import org.morriswa.eventstore.service.EventDelivery
+import org.morriswa.eventstore.service.EventLookupService
 import org.morriswa.kanban.config.TemporalTaskQueues.Companion.TEAM_MEMBER_TASK_QUEUE
 import org.morriswa.kanban.entity.TeamMemberId
 import org.morriswa.kanban.entity.TeamMemberView
@@ -19,9 +20,6 @@ import java.util.UUID
 
 @ActivityInterface
 interface TeamMemberActivities {
-    @ActivityMethod
-    fun getUserByUserId(inviteeUserId: UUID): User?
-
     @ActivityMethod
     fun commitInviteTeamMemberEvent(event: InviteTeamMemberEvent): Instant
 
@@ -61,14 +59,27 @@ class TeamMemberActivitiesImpl(
 ) : TeamMemberActivities {
     private val log = LoggerFactory.getLogger(javaClass)
 
-    override fun getUserByUserId(inviteeUserId: UUID): User? = userProxy.getUser(inviteeUserId)
+    private fun getUserByUserId(inviteeUserId: UUID): User? = userProxy.getUser(inviteeUserId)
 
     override fun commitInviteTeamMemberEvent(event: InviteTeamMemberEvent): Instant {
+        getUserByUserId(event.inviteeUserId) ?: throw IllegalArgumentException("User not found")
         val stateId = TeamMemberId(event.teamId, event.inviteeUserId)
-        eventDelivery.deliver("TeamMember", "USER_INVITED", stateId.toDomainEventStateId(), event)
-        val events = eventLookupService.getEventLedger("TeamMember", stateId.toDomainEventStateId())
-        val teamMemberState = TeamMemberState(objectMapper, events)
-        val teamMemberView = teamMemberState.toView()
+        val domainEvent = eventDelivery.deliver("TeamMember", "USER_INVITED", stateId.toDomainEventStateId(), event)
+        val teamMemberView =
+            teamMemberViews.getByTeamIdAndUserId(event.teamId, event.inviteeUserId) ?: TeamMemberView(
+                teamId = event.teamId,
+                userId = event.inviteeUserId,
+                role = "INVITED",
+                status = "INVITED",
+                dateJoined = null,
+                dateInvited = requireNotNull(domainEvent.dateCommitted),
+                invitedBy = event.initiatingUserId,
+            )
+        if (teamMemberView.status !=
+            "INVITED"
+        ) {
+            throw BadRequestException("user ${event.inviteeUserId} has previously been invited to team ${event.teamId}")
+        }
         teamMemberViews.save(teamMemberView)
         log.info(
             "Team member userId: ${event.initiatingUserId} invited user userId: ${event.inviteeUserId} to team teamId: ${event.teamId}",
@@ -82,10 +93,20 @@ class TeamMemberActivitiesImpl(
     ) {
         val stateId = TeamMemberId(teamId, inviteeUserId)
         log.info("Committing accept invite event for teamId: $teamId, userId: $inviteeUserId")
-        eventDelivery.deliver("TeamMember", "USER_ACCEPTED", stateId.toDomainEventStateId(), "null")
-        val events = eventLookupService.getEventLedger("TeamMember", stateId.toDomainEventStateId())
-        val teamMemberState = TeamMemberState(objectMapper, events)
-        teamMemberViews.save(teamMemberState.toView())
+        val domainEvent = eventDelivery.deliver("TeamMember", "USER_ACCEPTED", stateId.toDomainEventStateId(), "null")
+        val teamMemberState =
+            teamMemberViews.getByTeamIdAndUserId(teamId, inviteeUserId)
+                ?: throw BadRequestException("user $inviteeUserId invite to team $teamId not found")
+        if (teamMemberState.status !=
+            "INVITED"
+        ) {
+            throw BadRequestException("user $inviteeUserId is not invited to team $teamId")
+        }
+        teamMemberState.dateJoined = requireNotNull(domainEvent.dateCommitted)
+        teamMemberState.status = "ACCEPTED"
+        teamMemberState.role = "DEFAULT"
+
+        teamMemberViews.save(teamMemberState)
         log.info("Team member invite accepted for teamId: $teamId, userId: $inviteeUserId")
     }
 
@@ -94,11 +115,22 @@ class TeamMemberActivitiesImpl(
         inviteeUserId: UUID,
     ) {
         val stateId = TeamMemberId(teamId, inviteeUserId)
-        eventDelivery.deliver("TeamMember", "USER_DENIED", stateId.toDomainEventStateId(), "null")
-        val events = eventLookupService.getEventLedger("TeamMember", stateId.toDomainEventStateId())
-        val teamMemberState = TeamMemberState(objectMapper, events)
-        teamMemberViews.save(teamMemberState.toView())
-        log.info("Team member invite denied for teamId: $teamId, userId: $inviteeUserId")
+        log.info("Committing accept invite event for teamId: $teamId, userId: $inviteeUserId")
+        val domainEvent = eventDelivery.deliver("TeamMember", "USER_DENIED", stateId.toDomainEventStateId(), "null")
+        val teamMemberState =
+            teamMemberViews.getByTeamIdAndUserId(teamId, inviteeUserId)
+                ?: throw BadRequestException("user $inviteeUserId invite to team $teamId not found")
+        if (teamMemberState.status !=
+            "INVITED"
+        ) {
+            throw BadRequestException("user $inviteeUserId is not invited to team $teamId")
+        }
+        teamMemberState.dateJoined = requireNotNull(domainEvent.dateCommitted)
+        teamMemberState.status = "DENIED"
+        teamMemberState.role = "DENIED"
+
+        teamMemberViews.save(teamMemberState)
+        log.info("Team member invite accepted for teamId: $teamId, userId: $inviteeUserId")
     }
 
     override fun commitInviteExpiredEvent(
@@ -106,11 +138,22 @@ class TeamMemberActivitiesImpl(
         inviteeUserId: UUID,
     ) {
         val stateId = TeamMemberId(teamId, inviteeUserId)
-        eventDelivery.deliver("TeamMember", "INVITE_EXPIRED", stateId.toDomainEventStateId(), "null")
-        val events = eventLookupService.getEventLedger("TeamMember", stateId.toDomainEventStateId())
-        val teamMemberState = TeamMemberState(objectMapper, events)
-        teamMemberViews.save(teamMemberState.toView())
-        log.info("Team member invite expired for teamId: $teamId, userId: $inviteeUserId")
+        log.info("Committing accept invite event for teamId: $teamId, userId: $inviteeUserId")
+        val domainEvent = eventDelivery.deliver("TeamMember", "USER_INVITE_EXPIRED", stateId.toDomainEventStateId(), "null")
+        val teamMemberState =
+            teamMemberViews.getByTeamIdAndUserId(teamId, inviteeUserId)
+                ?: throw BadRequestException("user $inviteeUserId invite to team $teamId not found")
+        if (teamMemberState.status !=
+            "INVITED"
+        ) {
+            throw BadRequestException("user $inviteeUserId is not invited to team $teamId")
+        }
+        teamMemberState.dateJoined = requireNotNull(domainEvent.dateCommitted)
+        teamMemberState.status = "DENIED"
+        teamMemberState.role = "DENIED"
+
+        teamMemberViews.save(teamMemberState)
+        log.info("Team member invite accepted for teamId: $teamId, userId: $inviteeUserId")
     }
 
     override fun getTeamMemberView(

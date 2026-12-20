@@ -1,7 +1,6 @@
 package org.morriswa.kanban.service
 
 import io.temporal.client.WorkflowClient
-import io.temporal.client.WorkflowNotFoundException
 import io.temporal.client.WorkflowOptions
 import org.morriswa.core.exception.BadRequestException
 import org.morriswa.core.model.User
@@ -11,7 +10,7 @@ import org.morriswa.kanban.model.TeamWire
 import org.morriswa.kanban.proxy.UserProxy
 import org.morriswa.kanban.repo.TeamRepo
 import org.morriswa.kanban.teammember.AddTeamMemberWorkflow
-import org.morriswa.kanban.teammember.InviteTeamMemberCommand
+import org.morriswa.kanban.teammember.InviteTeamMemberEvent
 import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Service
 import java.util.UUID
@@ -54,26 +53,22 @@ class TeamService(
             throw BadRequestException("User ID $inviteeUserId is a part of team $teamId roster")
         }
 
-        val workflowId = UUID.randomUUID()
-        val command =
-            InviteTeamMemberCommand(
-                userId = userId,
+        val event =
+            InviteTeamMemberEvent(
+                initiatingUserId = userId,
                 teamId = teamId,
                 inviteeUserId = inviteeUserId,
-                inviteId = workflowId,
             )
         val workflow =
             workflowClient.newWorkflowStub(
                 AddTeamMemberWorkflow::class.java,
                 WorkflowOptions
                     .newBuilder()
-                    .setWorkflowId("add-team-member-$workflowId")
+                    .setWorkflowId("add-team-member-$teamId-$inviteeUserId")
                     .setTaskQueue(TEAM_MEMBER_TASK_QUEUE)
                     .build(),
             )
-        log.info("Starting invite $workflowId")
-        WorkflowClient.start { workflow.startWorkflow(workflowId, teamId, inviteeUserId) }
-        workflow.invite(command)
+        WorkflowClient.start { workflow.invite(event) }
     }
 
     fun getMembers(
@@ -104,59 +99,23 @@ class TeamService(
         userId: UUID,
         teamId: UUID,
     ) {
-        val inviteId =
-            teamMemberService.getInviteIdForTeamIdAndUserId(teamId, userId)
-                ?: throw BadRequestException("No invite found for user $userId to team $teamId")
-        try {
-            val workflow =
-                workflowClient.newWorkflowStub(
-                    AddTeamMemberWorkflow::class.java,
-                    "add-team-member-$inviteId",
-                )
-            workflow.acceptInvite()
-        } catch (e: WorkflowNotFoundException) {
-            val workflowId = UUID.randomUUID()
-            val workflow =
-                workflowClient.newWorkflowStub(
-                    AddTeamMemberWorkflow::class.java,
-                    WorkflowOptions
-                        .newBuilder()
-                        .setWorkflowId("add-team-member-$workflowId")
-                        .setTaskQueue(TEAM_MEMBER_TASK_QUEUE)
-                        .build(),
-                )
-            WorkflowClient.start { workflow.startWorkflow(workflowId, teamId, userId) }
-            workflow.acceptInvite()
-        }
+        val workflow =
+            workflowClient.newWorkflowStub(
+                AddTeamMemberWorkflow::class.java,
+                "add-team-member-$teamId-$userId",
+            )
+        workflow.acceptInvite()
     }
 
     fun denyInvite(
         userId: UUID,
         teamId: UUID,
     ) {
-        val inviteId =
-            teamMemberService.getInviteIdForTeamIdAndUserId(teamId, userId)
-                ?: throw BadRequestException("No invite found for user $userId to team $teamId")
-        try {
-            val workflow =
-                workflowClient.newWorkflowStub(
-                    AddTeamMemberWorkflow::class.java,
-                    "add-team-member-$inviteId",
-                )
-            workflow.denyInvite()
-        } catch (e: WorkflowNotFoundException) {
-            val workflowId = UUID.randomUUID()
-            val workflow =
-                workflowClient.newWorkflowStub(
-                    AddTeamMemberWorkflow::class.java,
-                    WorkflowOptions
-                        .newBuilder()
-                        .setWorkflowId("add-team-member-$workflowId")
-                        .setTaskQueue(TEAM_MEMBER_TASK_QUEUE)
-                        .build(),
-                )
-            WorkflowClient.start { workflow.startWorkflow(workflowId, teamId, userId) }
-            workflow.denyInvite()
-        }
+        val workflow =
+            workflowClient.newWorkflowStub(
+                AddTeamMemberWorkflow::class.java,
+                "add-team-member-$teamId-$userId",
+            )
+        workflow.denyInvite()
     }
 }

@@ -4,8 +4,8 @@ import io.temporal.activity.ActivityInterface
 import io.temporal.activity.ActivityMethod
 import io.temporal.spring.boot.ActivityImpl
 import org.morriswa.core.exception.BadRequestException
-import org.morriswa.eventsourcing.service.EventDelivery
-import org.morriswa.eventsourcing.service.EventLookupService
+import org.morriswa.eventstore.service.EventDelivery
+import org.morriswa.eventstore.service.EventLookupService
 import org.morriswa.kanban.config.TemporalTaskQueues.Companion.WORK_ITEM_TASK_QUEUE
 import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Component

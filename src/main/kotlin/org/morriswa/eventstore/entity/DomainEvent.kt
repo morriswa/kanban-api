@@ -1,4 +1,4 @@
-package org.morriswa.eventsourcing.entity
+package org.morriswa.eventstore.entity
 
 import jakarta.persistence.Column
 import jakarta.persistence.Entity

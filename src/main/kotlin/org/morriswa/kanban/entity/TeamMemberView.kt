@@ -30,8 +30,6 @@ class TeamMemberView(
     @Id
     @Column(name = "user_id", nullable = false)
     var userId: UUID,
-    @Column(name = "invite_id", nullable = false)
-    var inviteId: UUID,
     @Column(name = "date_invited", nullable = false)
     var dateInvited: Instant,
     @Column(name = "invited_by", nullable = false)

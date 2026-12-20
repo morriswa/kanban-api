@@ -1,6 +1,6 @@
-package org.morriswa.eventsourcing.repo
+package org.morriswa.eventstore.repo
 
-import org.morriswa.eventsourcing.entity.DomainEvent
+import org.morriswa.eventstore.entity.DomainEvent
 import org.springframework.data.repository.CrudRepository
 import java.util.UUID
 
