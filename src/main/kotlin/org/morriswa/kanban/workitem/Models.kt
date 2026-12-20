@@ -21,7 +21,6 @@ data class CreateWorkItemCommand(
 )
 
 data class CreateWorkItemEvent(
-    var workItemId: Int,
     var boardId: UUID,
     var assignedTo: UUID? = null,
     var status: String = "todo",
@@ -39,6 +38,8 @@ data class UpdateWorkItemCommand(
 )
 
 data class UpdateWorkItemEvent(
+    val boardId: UUID,
+    val workItemId: Int,
     var clearFields: List<String> = listOf(),
     var field: String? = null,
     var value: Any? = null,

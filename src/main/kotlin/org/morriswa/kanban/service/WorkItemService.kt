@@ -4,10 +4,10 @@ import io.temporal.client.WorkflowClient
 import io.temporal.client.WorkflowOptions
 import io.temporal.client.WorkflowStub
 import org.morriswa.kanban.config.TemporalTaskQueues.Companion.WORK_ITEM_TASK_QUEUE
-import org.morriswa.kanban.workitem.CreateWorkItemCommand
+import org.morriswa.kanban.workitem.CreateWorkItemEvent
 import org.morriswa.kanban.workitem.CreateWorkItemRequest
 import org.morriswa.kanban.workitem.CreateWorkItemWorkflow
-import org.morriswa.kanban.workitem.UpdateWorkItemCommand
+import org.morriswa.kanban.workitem.UpdateWorkItemEvent
 import org.morriswa.kanban.workitem.UpdateWorkItemWorkflow
 import org.morriswa.kanban.workitem.WorkItem
 import org.morriswa.kanban.workitem.WorkItemViewRepo
@@ -49,8 +49,7 @@ class WorkItemService(
             )
         WorkflowClient.start {
             workflow.run(
-                workflowId,
-                CreateWorkItemCommand(
+                CreateWorkItemEvent(
                     assignedTo = request.assignedTo,
                     status = request.status ?: "todo",
                     title = request.title,
@@ -69,20 +68,18 @@ class WorkItemService(
         field: String,
         message: String,
     ) {
-        val workflowId = UUID.randomUUID()
         val workflow =
             workflowClient.newWorkflowStub(
                 UpdateWorkItemWorkflow::class.java,
                 WorkflowOptions
                     .newBuilder()
                     .setTaskQueue(WORK_ITEM_TASK_QUEUE)
-                    .setWorkflowId("update-work-item-$workflowId")
+                    .setWorkflowId("update-work-item-${UUID.randomUUID()}")
                     .build(),
             )
         WorkflowClient.start {
             workflow.run(
-                workflowId,
-                UpdateWorkItemCommand(
+                UpdateWorkItemEvent(
                     boardId = boardId,
                     workItemId = workItemId,
                     field = field,

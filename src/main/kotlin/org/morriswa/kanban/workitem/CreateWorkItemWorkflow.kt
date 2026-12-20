@@ -5,26 +5,17 @@ import io.temporal.spring.boot.WorkflowImpl
 import io.temporal.workflow.Workflow
 import io.temporal.workflow.WorkflowInterface
 import io.temporal.workflow.WorkflowMethod
-import org.morriswa.core.exception.BadRequestException
 import org.morriswa.kanban.config.TemporalTaskQueues.Companion.WORK_ITEM_TASK_QUEUE
 import java.time.Duration
-import java.util.UUID
 
 @WorkflowInterface
 interface CreateWorkItemWorkflow {
     @WorkflowMethod
-    fun run(
-        id: UUID,
-        command: CreateWorkItemCommand,
-    )
+    fun run(event: CreateWorkItemEvent)
 }
 
 @WorkflowImpl(taskQueues = [WORK_ITEM_TASK_QUEUE])
 class CreateWorkItemWorkflowImpl : CreateWorkItemWorkflow {
-    private val log = Workflow.getLogger(javaClass)
-
-    var workflowState = "CREATED"
-
     private val activities =
         Workflow.newActivityStub(
             WorkItemActivities::class.java,
@@ -35,34 +26,9 @@ class CreateWorkItemWorkflowImpl : CreateWorkItemWorkflow {
                 .build(),
         )
 
-    override fun run(
-        id: UUID,
-        command: CreateWorkItemCommand,
-    ) {
-        log.info("Workflow $id started, received CreateWorkItemCommand on board ${command.boardId}")
-        workflowState = "RUNNING"
-        val workItemId = activities.getWorkItemId(command.boardId)
-        val state = activities.getWorkItemState(command.boardId, workItemId)
-        if (state != null) {
-            throw BadRequestException("bruh this work item already exists")
-        }
-        val event =
-            CreateWorkItemEvent(
-                boardId = command.boardId,
-                workItemId = workItemId,
-                assignedTo = command.assignedTo,
-                status = command.status,
-                title = command.title,
-                description = command.description,
-                createdBy = command.createdBy,
-            )
-        log.info("Workflow $id is delivering TICKET_CREATED event")
+    override fun run(event: CreateWorkItemEvent) {
         activities.commitCreateWorkItemEvent(
             event,
         )
-        log.info("Workflow $id is completing successfully")
-        workflowState = "COMPLETED_SUCCESSFULLY"
-
-        Workflow.await { workflowState.startsWith("COMPLETED") }
     }
 }

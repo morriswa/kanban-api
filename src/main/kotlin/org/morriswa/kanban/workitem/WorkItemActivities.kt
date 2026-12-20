@@ -3,6 +3,7 @@ package org.morriswa.kanban.workitem
 import io.temporal.activity.ActivityInterface
 import io.temporal.activity.ActivityMethod
 import io.temporal.spring.boot.ActivityImpl
+import org.morriswa.core.exception.BadRequestException
 import org.morriswa.eventsourcing.service.EventDelivery
 import org.morriswa.eventsourcing.service.EventLookupService
 import org.morriswa.kanban.config.TemporalTaskQueues.Companion.WORK_ITEM_TASK_QUEUE
@@ -14,23 +15,10 @@ import java.util.UUID
 @ActivityInterface
 interface WorkItemActivities {
     @ActivityMethod
-    fun getWorkItemId(boardId: UUID): Int
-
-    @ActivityMethod
-    fun getWorkItemState(
-        boardId: UUID,
-        workItemId: Int,
-    ): WorkItemState?
-
-    @ActivityMethod
     fun commitCreateWorkItemEvent(event: CreateWorkItemEvent)
 
     @ActivityMethod
-    fun commitUpdateWorkItemEvent(
-        boardId: UUID,
-        workItemId: Int,
-        event: UpdateWorkItemEvent,
-    )
+    fun commitUpdateWorkItemEvent(event: UpdateWorkItemEvent)
 }
 
 @Component
@@ -43,47 +31,77 @@ class WorkItemActivitiesImpl(
 ) : WorkItemActivities {
     private val log = LoggerFactory.getLogger(WorkItemActivities::class.java)
 
-    override fun getWorkItemId(boardId: UUID): Int = workItemViews.getNextWorkItemIdForBoard(boardId) ?: 1
-
-    override fun getWorkItemState(
-        boardId: UUID,
-        workItemId: Int,
-    ): WorkItemState? {
-        val workItemEvents =
-            eventLookup.getEventLedger("WorkItem", WorkItemId(boardId, workItemId).toDomainEventStateId())
-        if (workItemEvents.isEmpty()) {
-            return null
-        }
-        return WorkItemState(
-            objectMapper,
-            workItemEvents.toMutableList(),
-        )
-    }
+    private fun getWorkItemId(boardId: UUID): Int = workItemViews.getNextWorkItemIdForBoard(boardId) ?: 1
 
     override fun commitCreateWorkItemEvent(event: CreateWorkItemEvent) {
-        val stateId = WorkItemId(event.boardId, event.workItemId).toDomainEventStateId()
-        eventStream.deliver("WorkItem", "TICKET_CREATED", stateId, event)
-        val events = eventLookup.getEventLedger("WorkItem", stateId)
+        val workItemId = getWorkItemId(event.boardId)
+        val state = workItemViews.getByBoardIdAndWorkItemId(event.boardId, workItemId)
+        if (state != null) {
+            throw BadRequestException("bruh this work item already exists")
+        }
+        val stateId = WorkItemId(event.boardId, workItemId).toDomainEventStateId()
+        val domainEvent = eventStream.deliver("WorkItem", "TICKET_CREATED", stateId, event)
         val newItemView =
-            WorkItemState(
-                objectMapper,
-                events,
-            ).toView()
+            WorkItemView(
+                boardId = event.boardId,
+                workItemId = workItemId,
+                status = event.status,
+                title = event.title,
+                description = event.description,
+                assignedTo = event.assignedTo,
+                dateCreated = requireNotNull(domainEvent.dateCommitted),
+                createdBy = event.createdBy,
+                lastUpdated = requireNotNull(domainEvent.dateCommitted),
+            )
         workItemViews.save(newItemView)
-        log.info("Hydrated WorkItemView for workItem: {} on board: {}", newItemView.workItemId, newItemView.boardId)
+        log.info("Created workItem: {} on board: {}", newItemView.workItemId, newItemView.boardId)
     }
 
-    override fun commitUpdateWorkItemEvent(
-        boardId: UUID,
-        workItemId: Int,
-        event: UpdateWorkItemEvent,
-    ) {
-        val stateId = WorkItemId(boardId, workItemId).toDomainEventStateId()
-        eventStream.deliver("WorkItem", "TICKET_UPDATED", stateId, event)
-        val events = eventLookup.getEventLedger("WorkItem", stateId)
-        val updatedItemView = WorkItemState(objectMapper, events).toView()
+    override fun commitUpdateWorkItemEvent(event: UpdateWorkItemEvent) {
+        val stateId = WorkItemId(event.boardId, event.workItemId).toDomainEventStateId()
+        val domainEvent = eventStream.deliver("WorkItem", "TICKET_UPDATED", stateId, event)
+        val itemView =
+            workItemViews.getByBoardIdAndWorkItemId(event.boardId, event.workItemId)
+                ?: throw BadRequestException("bruh this work item doesnt exist")
+        itemView.lastUpdated = requireNotNull(domainEvent.dateCommitted)
+        if (event.clearFields.isNotEmpty()) {
+            event.clearFields.forEach { fieldToClear ->
+                when (fieldToClear) {
+                    "assignedTo" -> {
+                        itemView.assignedTo = null
+                    }
 
-        workItemViews.save(updatedItemView)
-        log.info("Hydrated WorkItemView for workItem: {} on board: {}", updatedItemView.workItemId, updatedItemView.boardId)
+                    "title" -> {
+                        itemView.title = null
+                    }
+
+                    "description" -> {
+                        itemView.description = null
+                    }
+                }
+            }
+        } else if (event.field != null) {
+            when (event.field) {
+                "status" -> {
+                    itemView.status = event.value as String
+                }
+
+                "assignedTo" -> {
+                    itemView.assignedTo = UUID.fromString(event.value as String)
+                }
+
+                "title" -> {
+                    itemView.title = event.value as String
+                }
+
+                "description" -> {
+                    itemView.description = event.value as String?
+                }
+            }
+        } else {
+            throw BadRequestException("we dont know what you want")
+        }
+        workItemViews.save(itemView)
+        log.info("Updated workItem: {} on board: {}", itemView.workItemId, itemView.boardId)
     }
 }

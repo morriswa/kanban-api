@@ -7,15 +7,11 @@ import io.temporal.workflow.WorkflowInterface
 import io.temporal.workflow.WorkflowMethod
 import org.morriswa.kanban.config.TemporalTaskQueues.Companion.WORK_ITEM_TASK_QUEUE
 import java.time.Duration
-import java.util.UUID
 
 @WorkflowInterface
 interface UpdateWorkItemWorkflow {
     @WorkflowMethod
-    fun run(
-        id: UUID,
-        command: UpdateWorkItemCommand,
-    )
+    fun run(event: UpdateWorkItemEvent)
 }
 
 @WorkflowImpl(taskQueues = [WORK_ITEM_TASK_QUEUE])
@@ -34,25 +30,9 @@ class UpdateWorkItemWorkflowImpl : UpdateWorkItemWorkflow {
                 .build(),
         )
 
-    override fun run(
-        id: UUID,
-        command: UpdateWorkItemCommand,
-    ) {
-        val event =
-            UpdateWorkItemEvent(
-                clearFields = command.clearFields,
-                field = command.field,
-                value = command.value,
-            )
+    override fun run(event: UpdateWorkItemEvent) {
         activities.commitUpdateWorkItemEvent(
-            boardId = command.boardId,
-            workItemId = command.workItemId,
             event,
         )
-
-        log.info("Workflow $id is completing successfully")
-        workflowState = "COMPLETED_SUCCESSFULLY"
-
-        Workflow.await { workflowState.startsWith("COMPLETED") }
     }
 }
