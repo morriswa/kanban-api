@@ -5,11 +5,9 @@ import io.temporal.activity.ActivityMethod
 import io.temporal.spring.boot.ActivityImpl
 import org.morriswa.core.exception.BadRequestException
 import org.morriswa.eventstore.service.EventDelivery
-import org.morriswa.eventstore.service.EventLookupService
 import org.morriswa.kanban.config.TemporalTaskQueues.Companion.WORK_ITEM_TASK_QUEUE
 import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Component
-import tools.jackson.databind.ObjectMapper
 import java.util.UUID
 
 @ActivityInterface
@@ -26,8 +24,6 @@ interface WorkItemActivities {
 class WorkItemActivitiesImpl(
     private val workItemViews: WorkItemViewRepo,
     private val eventStream: EventDelivery,
-    private val eventLookup: EventLookupService,
-    private val objectMapper: ObjectMapper,
 ) : WorkItemActivities {
     private val log = LoggerFactory.getLogger(WorkItemActivities::class.java)
 

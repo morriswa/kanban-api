@@ -111,7 +111,7 @@ class TeamBoardService(
         if (!teamMemberService.isMember(teamId, userId)) {
             throw BadRequestException("User ID $userId does not exist in team $teamId")
         }
-        boards.getByBoardIdAndTeamId(boardId, teamId)?.let { board ->
+        boards.getByBoardIdAndTeamId(boardId, teamId)?.let {
             workItemService.update(
                 boardId,
                 workItemId,

@@ -16,10 +16,6 @@ interface UpdateWorkItemWorkflow {
 
 @WorkflowImpl(taskQueues = [WORK_ITEM_TASK_QUEUE])
 class UpdateWorkItemWorkflowImpl : UpdateWorkItemWorkflow {
-    private val log = Workflow.getLogger(javaClass)
-
-    var workflowState = "CREATED"
-
     private val activities =
         Workflow.newActivityStub(
             WorkItemActivities::class.java,
