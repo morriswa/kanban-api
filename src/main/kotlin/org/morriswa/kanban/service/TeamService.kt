@@ -2,6 +2,7 @@ package org.morriswa.kanban.service
 
 import io.temporal.client.WorkflowClient
 import io.temporal.client.WorkflowOptions
+import io.temporal.client.WorkflowStub
 import org.morriswa.core.exception.BadRequestException
 import org.morriswa.core.model.User
 import org.morriswa.kanban.config.TemporalTaskQueues.Companion.TEAM_MEMBER_TASK_QUEUE
@@ -105,6 +106,7 @@ class TeamService(
                 "add-team-member-$teamId-$userId",
             )
         workflow.acceptInvite()
+        WorkflowStub.fromTyped(workflow).getResult(Void::class.java)
     }
 
     fun denyInvite(
@@ -117,5 +119,6 @@ class TeamService(
                 "add-team-member-$teamId-$userId",
             )
         workflow.denyInvite()
+        WorkflowStub.fromTyped(workflow).getResult(Void::class.java)
     }
 }
